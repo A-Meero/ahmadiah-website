@@ -1,0 +1,445 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local presentation uses SQLite. For hosting, change provider to "postgresql",
+// set DATABASE_URL to the Postgres URL, then run `prisma migrate dev`.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Status values: DRAFT | REVIEW | PUBLISHED | ARCHIVED
+// Role values:   ADMIN | USER  (USER = everything except user management)
+// verified: false means "awaiting management verification"
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("USER") // ADMIN | MANAGER (management) | DATA_ENTRY. Old values USER / EDITOR count as MANAGER.
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  audits       AuditLog[]
+  requested    ChangeRequest[] @relation("requestedBy")
+  reviewed     ChangeRequest[] @relation("reviewedBy")
+}
+
+// Everything a data-entry user submits waits here until a manager or administrator approves it.
+// "payload" is the submitted form (text fields + staged files); approving replays it exactly as if the approver had submitted it.
+model ChangeRequest {
+  id            String    @id @default(cuid())
+  handler       String    // which action to replay, e.g. "project.save"
+  entity        String    // for people: "Project", "Client", "Vacancy" ...
+  kind          String    // CREATE | UPDATE | DELETE | BULK
+  targetId      String    @default("")
+  title         String    @default("")
+  payload       String    @default("{}")
+  status        String    @default("PENDING") // PENDING | APPROVED | REJECTED | WITHDRAWN
+  requestedById String
+  requestedBy   User      @relation("requestedBy", fields: [requestedById], references: [id])
+  reviewedById  String?
+  reviewedBy    User?     @relation("reviewedBy", fields: [reviewedById], references: [id])
+  reviewNote    String    @default("")
+  createdAt     DateTime  @default(now())
+  reviewedAt    DateTime?
+  @@index([status, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+// The company is split into divisions; every division has its own categories, and a project belongs to one category.
+model Division {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  nameEn     String
+  nameAr     String     @default("")
+  descEn     String     @default("")
+  descAr     String     @default("")
+  sort       Int        @default(0)
+  categories Category[]
+  people     Person[]
+}
+
+model Category {
+  id         String    @id @default(cuid())
+  slug       String    @unique
+  nameEn     String
+  nameAr     String    @default("")
+  sort       Int       @default(0)
+  divisionId String?
+  division   Division? @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  projects   Project[]
+  @@index([divisionId])
+}
+
+model Client {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  nameEn      String
+  nameAr      String    @default("")
+  logoPath    String?
+  website     String?
+  descEn      String    @default("")
+  descAr      String    @default("")
+  showOnSite  Boolean   @default(false) // approved for public client list
+  status      String    @default("DRAFT")
+  sort        Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projects    Project[]
+}
+
+model Project {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  oldId         Int?           @unique // Pid from old ahmadiah.com
+  titleEn       String
+  titleAr       String         @default("")
+  summaryEn     String         @default("")
+  summaryAr     String         @default("")
+  descEn        String         @default("")
+  descAr        String         @default("")
+  featuresEn    String         @default("")
+  featuresAr    String         @default("")
+  locationEn    String         @default("")
+  locationAr    String         @default("")
+  country       String         @default("KW") // KW | SA | OTHER (branch shown in the Projects menu)
+  clientId      String?
+  client        Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientNameRaw String         @default("") // client text as imported, when no Client record yet
+  contractValue String         @default("")
+  showContractValue Boolean    @default(false)
+  period        String         @default("") // LEGACY (old free-text period), no longer shown or edited
+  year          Int?                          // LEGACY, no longer shown or edited
+  startDate     DateTime?
+  endDate       DateTime?
+  durationMonths Int?                         // used only when start/end dates are not both known (e.g. imported projects)
+  projectStatus String         @default("COMPLETED") // COMPLETED | ONGOING
+  categoryId    String?
+  category      Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  featured      Boolean        @default(false)
+  status        String         @default("DRAFT")
+  verified      Boolean        @default(false)
+  coverPath     String?
+  modelPath     String? // optional 3D model (.glb) shown as a rotatable viewer on the project page
+  seoTitleEn    String         @default("")
+  seoTitleAr    String         @default("")
+  seoDescEn     String         @default("")
+  seoDescAr     String         @default("")
+  sort          Int            @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  images        ProjectImage[]
+  @@index([status, featured])
+  @@index([categoryId])
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  altEn     String  @default("")
+  altAr     String  @default("")
+  sort      Int     @default(0)
+  @@index([projectId])
+}
+
+model Subsidiary {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  nameEn       String
+  nameAr       String   @default("")
+  relationship String   @default("TO_CONFIRM") // WHOLLY_OWNED | JOINT_VENTURE | ASSOCIATE | TO_CONFIRM
+  descEn       String   @default("")
+  descAr       String   @default("")
+  website      String?
+  logoPath     String?
+  imagePath    String?
+  status       String   @default("DRAFT")
+  verified     Boolean  @default(false)
+  sort         Int      @default(0)
+  updatedAt    DateTime @updatedAt
+  images       SubsidiaryImage[]
+  groupId      String?
+  group        SubsidiaryGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+}
+
+// Headings the Subsidiaries page is split into (e.g. "Investments", "Sub companies"). Created by the admin.
+model SubsidiaryGroup {
+  id           String       @id @default(cuid())
+  nameEn       String
+  nameAr       String       @default("")
+  descEn       String       @default("")
+  descAr       String       @default("")
+  status       String       @default("DRAFT")
+  verified     Boolean      @default(false)
+  sort         Int          @default(0)
+  updatedAt    DateTime     @updatedAt
+  subsidiaries Subsidiary[]
+}
+
+// Company figures ("10,000+ Employees") shown on the About page and, when ticked, the Home page. Unpublish to hide one.
+model KeyFigure {
+  id          String   @id @default(cuid())
+  valueEn     String
+  valueAr     String   @default("")
+  labelEn     String
+  labelAr     String   @default("")
+  showOnAbout Boolean  @default(true)
+  showOnHome  Boolean  @default(false)
+  status      String   @default("DRAFT")
+  verified    Boolean  @default(false)
+  sort        Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model SubsidiaryImage {
+  id           String     @id @default(cuid())
+  subsidiaryId String
+  subsidiary   Subsidiary @relation(fields: [subsidiaryId], references: [id], onDelete: Cascade)
+  path         String
+  altEn        String     @default("")
+  altAr        String     @default("")
+  sort         Int        @default(0)
+  @@index([subsidiaryId])
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameEn    String
+  nameAr    String   @default("")
+  addressEn String   @default("")
+  addressAr String   @default("")
+  phone     String   @default("")
+  fax       String   @default("")
+  email     String   @default("")
+  mapUrl    String   @default("")
+  lat       Float?
+  lng       Float?
+  hoursEn   String   @default("")
+  hoursAr   String   @default("")
+  isHeadOffice Boolean @default(false)
+  status    String   @default("DRAFT")
+  verified  Boolean  @default(false)
+  sort      Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Person {
+  id       String   @id @default(cuid())
+  group    String   // CHAIRMAN | FOUNDER | BOARD | LEADERSHIP (CEO, GM, division managers) | EXECUTIVE | ADMIN_MGMT
+  divisionId String?
+  division Division? @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  nameEn   String
+  nameAr   String   @default("")
+  titleEn  String   @default("")
+  titleAr  String   @default("")
+  bioEn    String   @default("")
+  bioAr    String   @default("")
+  photoPath String?
+  status   String   @default("DRAFT")
+  verified Boolean  @default(false)
+  sort     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Milestone {
+  id       String  @id @default(cuid())
+  year     Int
+  titleEn  String
+  titleAr  String  @default("")
+  textEn   String  @default("")
+  textAr   String  @default("")
+  imagePath String?  // picture for light mode (optional)
+  imageDarkPath String? // picture for dark mode (optional); when one of the two is empty the other is used
+  status   String  @default("DRAFT")
+  verified Boolean @default(false)
+  sort     Int     @default(0)
+}
+
+// Certifications & accreditations shown on the About page.
+model Certification {
+  id         String   @id @default(cuid())
+  nameEn     String
+  nameAr     String   @default("")
+  issuerEn   String   @default("")
+  issuerAr   String   @default("")
+  number     String   @default("")
+  validUntil String   @default("")
+  descEn     String   @default("")
+  descAr     String   @default("")
+  imagePath  String?
+  status     String   @default("DRAFT")
+  verified   Boolean  @default(false)
+  sort       Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+model NewsArticle {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  titleEn     String
+  titleAr     String    @default("")
+  excerptEn   String    @default("")
+  excerptAr   String    @default("")
+  bodyEn      String    @default("")
+  bodyAr      String    @default("")
+  coverPath   String?
+  status      String    @default("DRAFT")
+  publishAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Vacancy {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  titleEn     String
+  titleAr     String    @default("")
+  department  String    @default("")
+  locationEn  String    @default("")
+  locationAr  String    @default("")
+  employment  String    @default("FULL_TIME")
+  descEn      String    @default("")
+  descAr      String    @default("")
+  requirementsEn String @default("")
+  requirementsAr String @default("")
+  deadline    DateTime? // LEGACY: replaced by the application window below
+  opensAt     DateTime? // applications open from here (empty = as soon as it is published)
+  closesAt    DateTime? // applications close here (empty = stay open until closed by hand)
+  applicationsClosed Boolean @default(false) // closed by hand
+  howToApplyEn String   @default("")
+  howToApplyAr String   @default("")
+  status      String    @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | ARCHIVED
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  applications Application[]
+  questions   VacancyQuestion[]
+}
+
+// Optional extra questions per vacancy. type: TEXT | TEXTAREA | NUMBER | YES_NO | SELECT | MULTI
+// For SELECT / MULTI the choices are one per line; the English line is what gets stored as the answer.
+model VacancyQuestion {
+  id         String   @id @default(cuid())
+  vacancyId  String
+  vacancy    Vacancy  @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  sort       Int      @default(0)
+  labelEn    String
+  labelAr    String   @default("")
+  type       String   @default("TEXT")
+  optionsEn  String   @default("")
+  optionsAr  String   @default("")
+  required   Boolean  @default(false)
+  answers    ApplicationAnswer[]
+  @@index([vacancyId])
+}
+
+model ApplicationAnswer {
+  id            String   @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  questionId    String?
+  question      VacancyQuestion? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  label         String   // the question text at the time of applying
+  type          String   @default("TEXT")
+  value         String   @default("") // multiple choices are joined with " | "
+  num           Float?   // set for NUMBER questions so they can be filtered by range
+  @@index([applicationId])
+  @@index([questionId, value])
+}
+
+model Application {
+  id        String   @id @default(cuid())
+  vacancyId String?
+  vacancy   Vacancy? @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  phone     String   @default("")
+  message   String   @default("")
+  cvFile    String?  // private storage name, never served publicly
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  answers   ApplicationAnswer[]
+}
+
+// Companies that want to be considered as vendors / suppliers / subcontractors (public "Vendors" page).
+model VendorSubmission {
+  id          String   @id @default(cuid())
+  company     String
+  contactName String
+  email       String
+  phone       String   @default("")
+  website     String   @default("")
+  country     String   @default("")
+  kind        String   @default("OTHER") // MATERIALS | SUBCONTRACTOR | EQUIPMENT | CONSULTANT | SERVICES | OTHER
+  offering    String   @default("")      // what they supply / do
+  message     String   @default("")
+  portfolioFile String?                  // private storage name, never served publicly
+  portfolioUrl  String   @default("")
+  handled     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  @@index([handled, createdAt])
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  subject   String
+  firstName String
+  lastName  String
+  email     String
+  phone     String   @default("")
+  interest  String   @default("")
+  message   String
+  locale    String   @default("en")
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([handled, createdAt])
+}
+
+model DocumentFile {
+  id        String   @id @default(cuid())
+  titleEn   String
+  titleAr   String   @default("")
+  path      String
+  status    String   @default("DRAFT")
+  sort      Int      @default(0)
+}
+
+model Redirect {
+  id       String @id @default(cuid())
+  fromPath String @unique
+  toPath   String
+  note     String @default("")
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String   @default("")
+  summary   String   @default("")
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

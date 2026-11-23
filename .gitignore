@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+.next-preview/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment
+.env
+.env*.local
+
+# local database and backups (live site data)
+*.db
+*.db-journal
+backups/
+
+# private uploads
+uploads/private/
+
+# Blender source files (large)
+Blender/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
