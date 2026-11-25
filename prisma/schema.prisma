@@ -267,6 +267,7 @@ model Milestone {
   textAr   String  @default("")
   imagePath String?  // picture for light mode (optional)
   imageDarkPath String? // picture for dark mode (optional); when one of the two is empty the other is used
+  icon     String?  // timeline icon name (components/MilestoneIcon.tsx); empty = picked automatically from the title
   status   String  @default("DRAFT")
   verified Boolean @default(false)
   sort     Int     @default(0)

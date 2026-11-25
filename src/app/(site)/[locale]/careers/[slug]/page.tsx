@@ -6,6 +6,9 @@ import { fmtKw } from "@/lib/dates";
 import ApplyForm, { type PublicQuestion } from "./ApplyForm";
 import Reveal from "@/components/Reveal";
 
+// Rendered on first visit, then served from the page cache (refreshed on every admin save, see lib/audit.ts).
+export function generateStaticParams() { return []; }
+
 export default async function Job({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();

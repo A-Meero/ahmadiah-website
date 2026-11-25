@@ -83,7 +83,7 @@ export default async function HomeAdmin({ searchParams }: { searchParams: Promis
           <div key={g} className="space-y-3 border-t hairline pt-4 first:border-t-0 first:pt-0">
             <h3 className="font-display text-lg">{g}</h3>
             {TEXT_FIELDS.filter((f) => f.group === g).map((f) => (
-              <div key={f.key} className="grid gap-3 md:grid-cols-2">
+              <div key={f.key} id={`hf-${f.key}`} className="hf-row grid scroll-mt-6 gap-3 md:grid-cols-2">
                 <Field label={`${f.label} (English)`} name={`en_${f.key}`} defaultValue={s.overrides.en[f.key]} placeholder={en[f.key]} rows={f.rows} />
                 <Field label={`${f.label} (Arabic)`} name={`ar_${f.key}`} defaultValue={s.overrides.ar[f.key]} placeholder={ar[f.key]} rows={f.rows} rtl />
               </div>

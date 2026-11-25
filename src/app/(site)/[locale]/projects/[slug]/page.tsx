@@ -23,6 +23,9 @@ export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
   return { title: t2(p, "seoTitle", locale as Locale) || t2(p, "title", locale as Locale), description: t2(p, "seoDesc", locale as Locale) || t2(p, "summary", locale as Locale) || undefined };
 }
 
+// Rendered on first visit, then served from the page cache (refreshed on every admin save, see lib/audit.ts).
+export function generateStaticParams() { return []; }
+
 export default async function ProjectPage({ params }: Ctx) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();

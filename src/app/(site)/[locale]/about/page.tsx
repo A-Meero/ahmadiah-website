@@ -4,6 +4,9 @@ import { db } from "@/lib/db";
 import { isLocale, t2, tr } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import Timeline from "@/components/Timeline";
+import VisionMission from "@/components/VisionMission";
+import { getHomeSettings, homeText } from "@/lib/home-settings";
+import { milestoneIcon } from "@/components/MilestoneIcon";
 import { getFigures } from "@/lib/figures";
 
 export const metadata = { title: "About" };
@@ -27,7 +30,8 @@ export default async function About({ params }: { params: Promise<{ locale: stri
     : ["Welcome technical challenges", "Innovation", "Taking pride in our work", "Risk prevention", "Devotion, motivation & integrity", "Respect for the environment", "Business ethics", "Competitiveness", "Price, quality, efficiency and meeting deadlines", "Transparency", "Strong corporate culture"];
 
   // Admin → Key figures (published, "Show on the About page")
-  const facts = await getFigures("about", locale);
+  const [facts, settings] = await Promise.all([getFigures("about", locale), getHomeSettings()]);
+  const txt = homeText(locale, settings);
 
   return (
     <div className="container-x pt-32 pb-8">
@@ -45,6 +49,8 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         </>)}
       </Reveal>
 
+      <VisionMission locale={locale} txt={txt} className="mt-24" />
+
       {facts.length > 0 && <Reveal as="section" className="mt-20">
         <ul className="grid gap-px border hairline bg-line sm:grid-cols-2 lg:grid-cols-4">
           {facts.map((f, i) => (
@@ -59,7 +65,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       {milestones.length > 0 && (
         <section className="mt-28">
           <Reveal className="mx-auto max-w-2xl text-center"><h2 className="font-display text-3xl sm:text-5xl">{d.sections.heritage}</h2><p className="mt-4 text-muted">{d.home.storySub}</p></Reveal>
-          <div className="mt-14"><Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath }))} /></div>
+          <div className="mt-14"><Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath, icon: milestoneIcon(m.titleEn, m.icon), invertDark: !!m.imagePath && !m.imageDarkPath }))} /></div>
         </section>
       )}
 

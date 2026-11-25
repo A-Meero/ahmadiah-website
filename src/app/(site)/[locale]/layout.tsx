@@ -15,7 +15,7 @@ import { tr } from "@/lib/i18n";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const ar = Cairo({ subsets: ["arabic", "latin"], variable: "--font-ar", display: "swap" });
+const ar = Cairo({ subsets: ["arabic", "latin"], variable: "--font-ar", display: "swap", preload: false }); // only used on Arabic pages, so English pages do not download it
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
@@ -23,9 +23,10 @@ export const metadata: Metadata = {
   description: "Kuwait's leading civil engineering and building construction company, established 1954.",
 };
 
-// Everything on the public site comes from the database and is edited from the dashboard, so pages are rendered per request.
-// (Statically cached pages were the reason published vacancies and other edits did not appear on the site.)
-export const dynamic = "force-dynamic";
+// Pages are rendered once and served from the server cache (fast: no database work per visit).
+// Every admin save calls revalidatePath("/", "layout") through lib/audit.ts, so edits still show up straight away;
+// the 60 s refresh only covers things that change with the clock (vacancy open/close dates, scheduled news).
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

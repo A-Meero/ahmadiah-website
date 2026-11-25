@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
   return s && isLocale(locale) ? { title: t2(s, "name", locale as Locale), description: t2(s, "desc", locale as Locale).slice(0, 160) || undefined } : {};
 }
 
+// Rendered on first visit, then served from the page cache (refreshed on every admin save, see lib/audit.ts).
+export function generateStaticParams() { return []; }
+
 export default async function Subsidiary({ params }: Ctx) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();

@@ -7,9 +7,10 @@ export type CarouselImage = { src: string; alt: string };
 type Labels = { prev: string; next: string; slide: string; expand: string; close: string };
 
 /**
- * Centred picture viewer: the current picture sits in the middle, the previous and next pictures
- * peek in from the sides (partly cut off, faded, under a black cover). Arrows, click on a side picture,
- * swipe / drag, keyboard arrows, and a full-screen mode. Works left-to-right and right-to-left.
+ * Centred picture viewer on a transparent background: the current picture sits large in the middle with
+ * rounded corners, the previous and next pictures peek in from the sides, smaller and see-through.
+ * Small dots sit inside the bottom of the picture. Arrows (on hover), click a side picture, swipe / drag,
+ * keyboard arrows, and a full-screen mode. Works left-to-right and right-to-left.
  */
 export default function ImageCarousel({ images, labels }: { images: CarouselImage[]; labels: Labels }) {
   const n = images.length;
@@ -64,71 +65,62 @@ export default function ImageCarousel({ images, labels }: { images: CarouselImag
     if (d && Math.abs(d.dx) > 60) go(d.dx < 0 ? sign : -sign);
   };
 
-  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-black/45 text-lg text-white backdrop-blur transition-[background-color,transform] duration-300 hover:scale-105 hover:bg-brand focus-visible:bg-brand";
+  const ctl = "grid place-items-center rounded-full bg-white/85 text-[#141517] shadow-[0_6px_20px_-6px_rgb(0_0_0/.35)] backdrop-blur transition-[background-color,color,transform,opacity] duration-300 hover:scale-105 hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white";
 
   // the same view is used inline and, in full-screen mode, portalled to <body> (a transformed ancestor would trap position:fixed)
   const view = (full: boolean) => (
     <div
       role="region" aria-roledescription="carousel" aria-label={labels.slide} tabIndex={0} onKeyDown={onKey}
-      className={full ? "fixed inset-0 z-[80] flex flex-col bg-black/95 p-3 outline-none backdrop-blur-sm sm:p-8" : "relative outline-none focus-visible:ring-2 focus-visible:ring-brand"}>
+      className={`ic ${full ? "ic-full fixed inset-0 z-[80] flex flex-col bg-black/90 p-3 outline-none backdrop-blur-md sm:p-8" : "relative outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-bg"}`}>
       <div
-        className={`ic-stage relative w-full touch-pan-y select-none overflow-hidden bg-[#0b0b0c] ${full ? "flex-1" : "aspect-[4/3] sm:aspect-[16/9] lg:aspect-[2/1]"}`}
+        className={`ic-stage relative w-full touch-pan-y select-none overflow-hidden ${full ? "flex-1" : "aspect-[4/3] sm:aspect-[2/1] lg:aspect-[5/2]"}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {images.map((im, k) => {
           const o = offset(k);
           const a = Math.abs(o);
           if (a > 2) return null; // only the current picture and its neighbours are mounted
-          const shift = o * 88 * sign;                      // % of the slide's own width
+          const shift = o * 96 * sign;                      // % of the slide's own width
           const live = dx && a <= 1 ? `${dx}px` : "0px";    // follow the finger while dragging
           return (
             <figure
               key={im.src + k}
               aria-hidden={o !== 0}
               onClick={() => { if (o !== 0 && !dx) go(o); }}
-              className={`ic-slide absolute inset-y-0 m-0 overflow-hidden ${o === 0 ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
+              className={`ic-slide absolute inset-y-0 m-0 overflow-hidden ${full ? "" : "rounded-2xl bg-surface"} ${o === 0 ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
               style={{
                 transform: `translateX(calc(${shift}% + ${live})) scale(${o === 0 ? 1 : 0.8})`,
-                opacity: a === 0 ? 1 : a === 1 ? 0.7 : 0,
+                opacity: a === 0 ? 1 : a === 1 ? 0.45 : 0,
                 zIndex: 10 - a,
                 transition: dx ? "none" : undefined,
               }}>
-              {/* blurred copy fills the frame so tall / wide photos are never awkwardly cropped */}
-              <Image src={im.src} alt="" fill aria-hidden sizes="40vw" quality={30} draggable={false} className="scale-110 object-cover opacity-60 blur-2xl" />
-              <Image src={im.src} alt={o === 0 ? im.alt : ""} fill priority={k === 0} draggable={false}
-                sizes={full ? "90vw" : "(min-width:1024px) 60vw, 80vw"} quality={80} className="object-contain" />
-              {/* black cover on the side pictures */}
-              <span aria-hidden className="ic-cover pointer-events-none absolute inset-0 bg-black" style={{ opacity: o === 0 ? 0 : 0.55 }} />
+              <Image src={im.src} alt={o === 0 ? im.alt : ""} fill loading={a <= 1 ? "eager" : "lazy"} draggable={false}
+                sizes={full ? "92vw" : "(min-width:640px) 60vw, 80vw"} quality={75}
+                className={full ? "object-contain" : "object-cover"} />
             </figure>
           );
         })}
 
-        {/* soft fade at both edges */}
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[8%] bg-gradient-to-r from-black/70 to-transparent" />
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-20 w-[8%] bg-gradient-to-l from-black/70 to-transparent" />
-
         {n > 1 && (<>
-          <button type="button" onClick={() => go(-sign)} aria-label={rtl ? labels.next : labels.prev} className={`${arrow} absolute left-3 top-1/2 z-30 -translate-y-1/2 sm:left-5`}>←</button>
-          <button type="button" onClick={() => go(sign)} aria-label={rtl ? labels.prev : labels.next} className={`${arrow} absolute right-3 top-1/2 z-30 -translate-y-1/2 sm:right-5`}>→</button>
+          <button type="button" onClick={() => go(-sign)} aria-label={rtl ? labels.next : labels.prev}
+            className={`${ctl} ic-arrow absolute top-1/2 z-30 h-11 w-11 -translate-y-1/2 ${full ? "left-2" : "left-[calc(20%+.75rem)] max-sm:left-[calc(10%+.5rem)]"}`}>←</button>
+          <button type="button" onClick={() => go(sign)} aria-label={rtl ? labels.prev : labels.next}
+            className={`${ctl} ic-arrow absolute top-1/2 z-30 h-11 w-11 -translate-y-1/2 ${full ? "right-2" : "right-[calc(20%+.75rem)] max-sm:right-[calc(10%+.5rem)]"}`}>→</button>
         </>)}
         <button type="button" onClick={() => setFull((v) => !v)} aria-label={full ? labels.close : labels.expand}
-          className="absolute end-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur transition-colors hover:bg-brand sm:end-5 sm:top-5">
+          className={`${ctl} absolute top-3 z-30 h-9 w-9 ${full ? "end-2" : "ic-arrow end-[calc(20%+.75rem)] max-sm:end-[calc(10%+.5rem)]"}`}>
           {full
             ? <span className="text-xl leading-none">×</span>
-            : <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 1H1v5M10 1h5v5M6 15H1v-5M10 15h5v-5" /></svg>}
+            : <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 1H1v5M10 1h5v5M6 15H1v-5M10 15h5v-5" /></svg>}
         </button>
-      </div>
 
-      <div className={`mt-4 flex items-center gap-5 ${full ? "text-white" : ""}`}>
-        <p className="shrink-0 font-display text-lg tabular-nums" aria-live="polite">
-          {String(i + 1).padStart(2, "0")}<span className={full ? "text-white/50" : "text-muted"}> / {String(n).padStart(2, "0")}</span>
-        </p>
+        {/* small dots, inside the bottom of the current picture */}
         {n > 1 && (
-          <ol className="flex flex-1 gap-1.5">
+          <ol className="absolute inset-x-[20%] bottom-3 z-30 flex flex-wrap justify-center gap-1 max-sm:inset-x-[10%] sm:bottom-4">
             {images.map((_, k) => (
-              <li key={k} className="flex-1">
+              <li key={k}>
                 <button type="button" onClick={() => setI(k)} aria-label={`${labels.slide} ${k + 1}`} aria-current={k === i ? "true" : undefined}
-                  className="group block w-full py-2">
-                  <span className={`block h-[3px] transition-colors duration-300 ${k === i ? "bg-brand" : full ? "bg-white/25 group-hover:bg-white/60" : "bg-line group-hover:bg-muted"}`} />
+                  className="group grid h-4 place-items-center px-0.5">
+                  <span className={`block h-1.5 rounded-full shadow-[0_0_4px_rgb(0_0_0/.4)] transition-[width,background-color] duration-300 ${k === i ? "w-5 bg-white" : "w-1.5 bg-white/55 group-hover:bg-white/90"}`} />
                 </button>
               </li>
             ))}

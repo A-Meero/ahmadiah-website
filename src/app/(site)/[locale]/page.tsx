@@ -13,6 +13,8 @@ import { getHomeSettings, homeText, uiLabels } from "@/lib/home-settings";
 import { getHomeData, homeProjectSelect } from "@/lib/home-data";
 import Reveal from "@/components/Reveal";
 import Timeline from "@/components/Timeline";
+import VisionMission from "@/components/VisionMission";
+import { milestoneIcon } from "@/components/MilestoneIcon";
 import CountUp from "@/components/CountUp";
 import { getFigures, splitNumber } from "@/lib/figures";
 import ClientMark from "@/components/ClientMark";
@@ -20,9 +22,9 @@ import { getLogo } from "@/components/Logo";
 import fs from "node:fs";
 import path from "node:path";
 
-// The page itself is rendered on every request, so the hero mode / text chosen in Admin > Home page is always current.
-// The heavy data below comes from a 60 s server cache (lib/home-data.ts), so this stays fast.
-export const dynamic = "force-dynamic";
+// Served from the page cache (see the locale layout); any admin save refreshes it, so the hero mode / text chosen
+// in Admin > Home page shows up straight away.
+export const revalidate = 60;
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -98,6 +100,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </Reveal>
       </section>
 
+      {/* vision & mission */}
+      <VisionMission locale={locale} txt={txt} className="container-x pb-28" />
+
       {/* projects: category tabs + image-led cards (replaces the old "featured" grid) */}
       <ScaleSection id="projects" className="flex min-h-[100svh] items-center bg-surface py-24">
         <div className="container-x">
@@ -121,7 +126,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <p className="mt-4 text-muted">{d.home.storySub}</p>
             </Reveal>
             <div className="mt-16">
-              <Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath }))} />
+              <Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath, icon: milestoneIcon(m.titleEn, m.icon), invertDark: !!m.imagePath && !m.imageDarkPath }))} />
             </div>
           </div>
         </section>
@@ -147,6 +152,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   </Link>
                 </Reveal>
               ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* leadership */}
+      {leaders.length > 0 && (
+        <section className="py-28">
+          <div className="container-x">
+            <Reveal className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-3xl sm:text-5xl">{d.nav.leadership}</h2>
+              <Link href={`/${locale}/leadership`} className="link-arrow u-link text-sm font-semibold text-brand">{d.common.viewAll} {arrow}</Link>
+            </Reveal>
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {leaders.slice(0, 4).map((p, i) => <Reveal as="li" key={p.id} delay={(i % 4) * 90}><PersonCard p={p} locale={locale} size="lg" /></Reveal>)}
             </ul>
           </div>
         </section>
@@ -206,21 +226,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </ul>
               </div>
             ))}
-          </div>
-        </section>
-      )}
-
-      {/* leadership */}
-      {leaders.length > 0 && (
-        <section className="py-28">
-          <div className="container-x">
-            <Reveal className="flex items-end justify-between gap-4">
-              <h2 className="font-display text-3xl sm:text-5xl">{d.nav.leadership}</h2>
-              <Link href={`/${locale}/leadership`} className="link-arrow u-link text-sm font-semibold text-brand">{d.common.viewAll} {arrow}</Link>
-            </Reveal>
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {leaders.slice(0, 4).map((p, i) => <Reveal as="li" key={p.id} delay={(i % 4) * 90}><PersonCard p={p} locale={locale} size="lg" /></Reveal>)}
-            </ul>
           </div>
         </section>
       )}

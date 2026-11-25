@@ -2,6 +2,8 @@
  * Config for the generic content editor (/admin/content/<entity>).
  * Adding a field here adds it to the list, the form and the save action.
  */
+import { ICON_LABELS } from "@/components/MilestoneIcon";
+
 export type FieldKind = "text" | "textarea" | "number" | "float" | "select" | "check" | "image" | "datetime" | "url" | "email";
 export type EntField = {
   name: string;            // form field name
@@ -57,7 +59,8 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "titleEn", label: "Title (English)", kind: "text", required: true }, { name: "titleAr", label: "Title (Arabic)", kind: "text", rtl: true },
       { name: "textEn", label: "Text (English)", kind: "textarea", rows: 3 }, { name: "textAr", label: "Text (Arabic)", kind: "textarea", rows: 3, rtl: true },
       { name: "image", col: "imagePath", label: "Timeline picture: light mode", kind: "image", hint: "Shown on the opposite side of the text when the website is in light mode. A PNG or SVG with a transparent background works best." },
-      { name: "imageDark", col: "imageDarkPath", label: "Timeline picture: dark mode", kind: "image", hint: "Shown in dark mode. Leave empty to use the light-mode picture (and the other way round: if only this one is uploaded, it is used in both modes)." },
+      { name: "imageDark", col: "imageDarkPath", label: "Timeline picture: dark mode", kind: "image", hint: "Shown in dark mode. Leave empty to use the light-mode picture shown in white (inverted), which suits black drawings on a transparent background. If only this one is uploaded, it is used in both modes." },
+      { name: "icon", label: "Icon (next to the year)", kind: "select", nullable: true, options: [["", "Automatic (picked from the English title)"], ...Object.entries(ICON_LABELS)] },
     ],
   },
   certifications: {

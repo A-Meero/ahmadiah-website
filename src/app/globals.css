@@ -367,10 +367,28 @@ html[data-hero="cover"] .site-header[data-top="true"] .logo-shine { -webkit-mask
 :root[data-theme="dark"] .tl-light { display: none; }
 :root[data-theme="dark"] .tl-dark { display: block; }
 
-/* ImageCarousel: centred picture with dimmed neighbours peeking in from the sides */
-.ic-slide { left: 18%; width: 64%; transition: transform .75s cubic-bezier(.2,.7,.2,1), opacity .6s ease; will-change: transform; }
-.ic-cover { transition: opacity .6s ease; }
-.ic-slide:not([aria-hidden="false"]):hover .ic-cover { opacity: .35 !important; }
+/* Light-mode-only timeline pictures (black drawings) turn white in dark mode */
+:root[data-theme="dark"] .tl-invert { filter: invert(1) drop-shadow(0 18px 24px rgb(0 0 0 / .35)); }
+:root[data-theme="dark"] .tl-item:hover .tl-invert { filter: invert(1) drop-shadow(0 26px 30px rgb(0 0 0 / .45)); }
+
+/* Sections that slide in from the side must not widen the page (no sideways scrollbar). "clip" keeps sticky elements working. */
+#main { overflow-x: clip; }
+
+/* ---- Timeline icons: a light-mode and a dark-mode design ---- */
+.ms-ic-light { display: grid; }
+.ms-ic-dark { display: none; }
+:root[data-theme="dark"] .ms-ic-light { display: none; }
+:root[data-theme="dark"] .ms-ic-dark { display: grid; }
+.ms-ic { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.tl-item:hover .ms-ic { transform: translateY(-3px) rotate(-4deg); }
+
+/* ImageCarousel: centred picture on a transparent background, see-through neighbours peeking in from the sides */
+.ic-slide { left: 20%; width: 60%; transition: transform .75s cubic-bezier(.2,.7,.2,1), opacity .6s ease; will-change: transform; }
+.ic-slide[aria-hidden="true"]:hover { opacity: .7 !important; }
+.ic-full .ic-slide { left: 8%; width: 84%; }
+.ic-arrow { opacity: 0; }
+.ic:hover .ic-arrow, .ic:focus-within .ic-arrow, .ic-full .ic-arrow { opacity: 1; }
+@media (hover: none) { .ic-arrow { opacity: 1; } }
 @media (max-width: 639px) { .ic-slide { left: 10%; width: 80%; } }
 
 /* Leadership org chart: connector lines from the Managing Director down to each division manager (large screens) */
@@ -385,3 +403,7 @@ html[data-hero="cover"] .site-header[data-top="true"] .logo-shine { -webkit-mask
 html[data-hero="cover"] .site-header[data-top="true"] .nav-menu { background: rgb(14 15 17 / .72); border-color: rgb(255 255 255 / .16); box-shadow: 0 24px 50px -20px rgb(0 0 0 / .7); }
 html[data-hero="cover"] .site-header[data-top="true"] .nav-menu-item { color: rgb(255 255 255 / .82); }
 html[data-hero="cover"] .site-header[data-top="true"] .nav-menu-item:hover { background: rgb(255 255 255 / .1); color: #fff; }
+
+/* Admin search: the Home page setting you jumped to flashes so it is easy to spot */
+@keyframes hf-flash { 0%, 60% { background: rgb(var(--brand) / .12); box-shadow: 0 0 0 8px rgb(var(--brand) / .12); } 100% { background: transparent; box-shadow: 0 0 0 8px transparent; } }
+.hf-row:target { animation: hf-flash 2.4s ease; }

@@ -1,8 +1,9 @@
 "use client";
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
+import MilestoneIcon, { type MilestoneIconName } from "./MilestoneIcon";
 
-export type TimelineItem = { id: string; year: string; title: string; text: string; image?: string | null; imageDark?: string | null };
+export type TimelineItem = { id: string; year: string; title: string; text: string; image?: string | null; imageDark?: string | null; icon?: MilestoneIconName; /** only a light-mode picture: show it inverted (white) in dark mode */ invertDark?: boolean };
 
 /**
  * Vertical timeline. On desktop the entries alternate either side of a centre line that
@@ -28,7 +29,10 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
               suppressHydrationWarning data-reveal={left ? "start" : "end"}
               className={`tl-card col-start-2 md:row-start-1 ${left ? "md:col-start-1 md:pe-16 md:text-end" : "md:col-start-2 md:ps-16"}`}
             >
-              <p className="yr font-display text-5xl leading-none text-brand sm:text-6xl">{m.year}</p>
+              <div className={`flex items-center gap-4 ${left ? "md:flex-row-reverse" : ""}`}>
+                <MilestoneIcon name={m.icon ?? "star"} />
+                <p className="yr font-display text-5xl leading-none text-brand sm:text-6xl">{m.year}</p>
+              </div>
               <h3 className="mt-3 text-lg font-semibold">{m.title}</h3>
               {m.text && <p className="mt-2 text-muted leading-relaxed">{m.text}</p>}
             </div>
@@ -38,7 +42,7 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
                 className={`col-start-2 md:row-start-1 ${left ? "md:col-start-2 md:ps-16" : "md:col-start-1 md:pe-16"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.image} alt="" loading="lazy" className={`tl-img ${m.imageDark && m.imageDark !== m.image ? "tl-light" : ""} max-h-56 w-auto max-w-full object-contain drop-shadow-[0_18px_24px_rgb(0_0_0/.18)] ${left ? "md:me-auto" : "md:ms-auto"}`} />
+                <img src={m.image} alt="" loading="lazy" className={`tl-img ${m.imageDark && m.imageDark !== m.image ? "tl-light" : ""} ${m.invertDark ? "tl-invert" : ""} max-h-56 w-auto max-w-full object-contain drop-shadow-[0_18px_24px_rgb(0_0_0/.18)] ${left ? "md:me-auto" : "md:ms-auto"}`} />
                 {m.imageDark && m.imageDark !== m.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={m.imageDark} alt="" loading="lazy" className={`tl-img tl-dark max-h-56 w-auto max-w-full object-contain drop-shadow-[0_18px_24px_rgb(0_0_0/.18)] ${left ? "md:me-auto" : "md:ms-auto"}`} />
