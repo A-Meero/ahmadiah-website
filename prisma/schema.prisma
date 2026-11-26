@@ -373,6 +373,7 @@ model Application {
   phone     String   @default("")
   message   String   @default("")
   cvFile    String?  // private storage name, never served publicly
+  general   Boolean  @default(false) // sent through "Upload your CV" on the Careers page (not for a specific vacancy)
   handled   Boolean  @default(false)
   createdAt DateTime @default(now())
   answers   ApplicationAnswer[]

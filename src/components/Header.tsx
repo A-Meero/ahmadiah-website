@@ -12,13 +12,13 @@ export default function Header({ locale }: { locale: Locale }) {
   ] as const;
   const links = items.map(([p, label]) => ({
     href: `/${locale}${p}`, label,
-    // drop-downs: Projects (branches), About (company + leadership), Join Us (Careers + Vendors)
+    // drop-downs: Projects (branches), About (company + leadership), Join Us (Careers + Upload your CV + Vendors)
     children: p === "/projects"
       ? [{ href: `/${locale}/projects?country=KW`, label: d.nav.kuwait }, { href: `/${locale}/projects?country=SA`, label: d.nav.ksa }]
       : p === "/about"
       ? [{ href: `/${locale}/about`, label: d.nav.about }, { href: `/${locale}/leadership`, label: d.nav.leadership }]
       : p === "/careers"
-      ? [{ href: `/${locale}/careers`, label: d.nav.careers }, { href: `/${locale}/vendors`, label: d.nav.vendors }]
+      ? [{ href: `/${locale}/careers`, label: d.nav.careers },{ href: `/${locale}/vendors`, label: d.nav.vendors }]
       : undefined,
   }));
   return (

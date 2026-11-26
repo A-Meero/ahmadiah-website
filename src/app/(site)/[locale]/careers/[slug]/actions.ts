@@ -1,19 +1,16 @@
 "use server";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { appState, splitLines } from "@/lib/vacancy";
+import { saveCv } from "@/lib/cv-upload";
 
 export type FormState = { ok: boolean; message: string };
 const schema = z.object({
   name: z.string().trim().min(2).max(120), email: z.string().trim().email().max(200),
   phone: z.string().trim().max(40).optional(), message: z.string().trim().max(2000).optional(),
 });
-const MAX = 5 * 1024 * 1024;
 
 export async function applyAction(_: FormState, fd: FormData): Promise<FormState> {
   const ar = fd.get("locale") === "ar";
@@ -46,17 +43,9 @@ export async function applyAction(_: FormState, fd: FormData): Promise<FormState
     answers.push({ questionId: q.id, label: q.labelEn, type: q.type, value, num });
   }
 
-  let cvFile: string | null = null;
-  const cv = fd.get("cv");
-  if (cv instanceof File && cv.size > 0) {
-    if (cv.size > MAX) return { ok: false, message: ar ? "حجم الملف يتجاوز ٥ ميجابايت." : "The file exceeds 5 MB." };
-    const buf = Buffer.from(await cv.arrayBuffer());
-    if (buf.subarray(0, 4).toString("latin1") !== "%PDF") return { ok: false, message: ar ? "يُقبل ملف PDF فقط." : "Only PDF files are accepted." };
-    const dir = path.resolve(process.env.UPLOAD_DIR ?? "./uploads", "private", "cv");
-    await mkdir(dir, { recursive: true });
-    cvFile = `${randomBytes(16).toString("hex")}.pdf`;
-    await writeFile(path.join(dir, cvFile), buf);
-  }
+  const saved = await saveCv(fd.get("cv"), ar);
+  if ("error" in saved) return { ok: false, message: saved.error };
+  const cvFile = saved.name;
   await db.application.create({ data: { vacancyId, name: parsed.data.name, email: parsed.data.email, phone: parsed.data.phone ?? "", message: parsed.data.message ?? "", cvFile, answers: { create: answers } } });
   return { ok: true, message: ar ? "تم استلام طلبك. شكراً لاهتمامك." : "Your application has been received. Thank you." };
 }

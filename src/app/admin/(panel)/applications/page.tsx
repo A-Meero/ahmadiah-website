@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireManager } from "@/lib/auth";
 import { splitLines } from "@/lib/vacancy";
 import { toggleApplication } from "./actions";
+import { CV_AREAS, CV_EXPERIENCE, CV_AREA_LABEL, CV_EXPERIENCE_LABEL } from "@/app/(site)/[locale]/careers/cv-options";
 
 type SP = Record<string, string | undefined>;
 
@@ -11,12 +12,19 @@ export default async function Applications({ searchParams }: { searchParams: Pro
   await requireManager();
   const sp = await searchParams;
   const vacancies = await db.vacancy.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, titleEn: true, _count: { select: { applications: true } } } });
-  const vacancy = sp.vacancy ? await db.vacancy.findUnique({ where: { id: sp.vacancy }, include: { questions: { orderBy: { sort: "asc" } } } }) : null;
+  const general = sp.vacancy === "general"; // CVs sent through "Upload your CV" on the Careers page
+  const generalCount = await db.application.count({ where: { general: true } });
+  const vacancy = sp.vacancy && !general ? await db.vacancy.findUnique({ where: { id: sp.vacancy }, include: { questions: { orderBy: { sort: "asc" } } } }) : null;
 
   // filters: who / which vacancy / handled, plus one filter per question of the chosen vacancy (applied together)
   const and: Prisma.ApplicationWhereInput[] = [];
   const where: Prisma.ApplicationWhereInput = { AND: and };
   if (vacancy) and.push({ vacancyId: vacancy.id });
+  if (general) {
+    and.push({ general: true });
+    if (sp.area) { and.push({ answers: { some: { label: CV_AREA_LABEL, value: sp.area } } }); }
+    if (sp.exp) { and.push({ answers: { some: { label: CV_EXPERIENCE_LABEL, value: sp.exp } } }); }
+  }
   if (sp.handled === "no") and.push({ handled: false }); else if (sp.handled === "yes") and.push({ handled: true });
   if (sp.q) and.push({ OR: [{ name: { contains: sp.q } }, { email: { contains: sp.q } }, { phone: { contains: sp.q } }, { message: { contains: sp.q } }, { answers: { some: { value: { contains: sp.q } } } }] });
   const active: string[] = [];
@@ -34,7 +42,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
     }
   }
   const apps = await db.application.findMany({ where, orderBy: { createdAt: "desc" }, include: { vacancy: true, answers: true }, take: 300 });
-  const filtered = !!(sp.q || sp.handled || active.length);
+  const filtered = !!(sp.q || sp.handled || active.length || (general && (sp.area || sp.exp)));
 
   return (
     <div>
@@ -46,6 +54,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
           <label className="block text-sm font-medium md:col-span-2">Vacancy
             <select name="vacancy" defaultValue={sp.vacancy ?? ""} className="input mt-1">
               <option value="">All vacancies</option>
+              <option value="general">General CVs: “Upload your CV” ({generalCount})</option>
               {vacancies.map((v) => <option key={v.id} value={v.id}>{v.titleEn} ({v._count.applications})</option>)}
             </select>
           </label>
@@ -78,7 +87,17 @@ export default async function Applications({ searchParams }: { searchParams: Pro
             </div>
           </div>
         )}
-        {!vacancy && <p className="text-xs text-muted">Pick one vacancy to filter by the answers to its extra questions.</p>}
+        {general && (
+          <div className="grid gap-4 md:grid-cols-3">
+            <label className="block text-sm">Area of interest
+              <select name="area" defaultValue={sp.area ?? ""} className="input mt-1"><option value="">Any</option>{CV_AREAS.map((a) => <option key={a.en} value={a.en}>{a.en}</option>)}</select>
+            </label>
+            <label className="block text-sm">Years of experience
+              <select name="exp" defaultValue={sp.exp ?? ""} className="input mt-1"><option value="">Any</option>{CV_EXPERIENCE.map((a) => <option key={a.en} value={a.en}>{a.en}</option>)}</select>
+            </label>
+          </div>
+        )}
+        {!vacancy && !general && <p className="text-xs text-muted">Pick one vacancy to filter by the answers to its extra questions, or “General CVs” to filter by area and experience.</p>}
         <div className="flex flex-wrap items-center gap-3"><button className="btn">Apply filters</button>{(filtered || sp.vacancy) && <Link href="/admin/applications" className="text-sm text-brand">Clear all</Link>}
           <span className="text-sm text-muted">{apps.length} applicant{apps.length === 1 ? "" : "s"}{apps.length === 300 ? " (first 300 shown)" : ""}</span></div>
       </form>
@@ -89,7 +108,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
           <li key={a.id} className={`grid gap-2 py-5 md:grid-cols-12 ${a.handled ? "opacity-60" : ""}`}>
             <div className="md:col-span-4"><p className="font-semibold">{a.name}</p><p className="text-sm text-muted" dir="ltr" style={{ textAlign: "start" }}>{a.email}{a.phone && ` · ${a.phone}`}</p></div>
             <div className="md:col-span-5 text-sm">
-              <p className="text-muted">For: {a.vacancy?.titleEn ?? "(vacancy removed)"} · {a.createdAt.toLocaleString("en-GB", { timeZone: "Asia/Kuwait" })}</p>
+              <p className="text-muted">{a.general ? <span className="font-semibold text-brand">General CV</span> : <>For: {a.vacancy?.titleEn ?? "(vacancy removed)"}</>} · {a.createdAt.toLocaleString("en-GB", { timeZone: "Asia/Kuwait" })}</p>
               {a.message && <p className="mt-1 whitespace-pre-line">{a.message}</p>}
               {a.answers.length > 0 && (
                 <dl className="mt-2 space-y-1 border-s-2 border-line ps-3">
