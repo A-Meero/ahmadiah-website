@@ -11,18 +11,26 @@
 
 /* Soft colour-wash backdrop behind every page (no lines or dots), so the frosted cards have something to blur.
    Light mode: warm sand, pale sky and a whisper of rose. Dark mode: deep navy, slate and a muted wine tone. */
-.glass-site { --mesh-a: 236 226 210; --mesh-b: 222 232 243; --mesh-c: 243 226 224; --mesh-o: .75; }
-:root[data-theme="dark"] .glass-site { --mesh-a: 22 30 48; --mesh-b: 30 36 46; --mesh-c: 52 24 30; --mesh-o: .9; }
+.glass-site { --mesh-a: 236 226 210; --mesh-b: 222 232 243; --mesh-c: 243 226 224; --mesh-o: .75;
+  /* soft pattern: fine diagonal hairlines, barely there, tinted to the theme */
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M-9 9l18-18M0 36L36 0M27 45l18-18' stroke='%23786a55' stroke-opacity='.11' stroke-width='1'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .glass-site { --mesh-a: 22 30 48; --mesh-b: 30 36 46; --mesh-c: 52 24 30; --mesh-o: .9;
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M-9 9l18-18M0 36L36 0M27 45l18-18' stroke='%23c8d2e6' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E"); }
 .glass-site, .glass-site .mesh-bg { background-color: rgb(var(--bg));
-  background-image: radial-gradient(70rem 45rem at 0% 0%, rgb(var(--mesh-a) / var(--mesh-o)), transparent 65%),
+  background-image: var(--pat), radial-gradient(70rem 45rem at 0% 0%, rgb(var(--mesh-a) / var(--mesh-o)), transparent 65%),
     radial-gradient(60rem 45rem at 100% 30%, rgb(var(--mesh-b) / var(--mesh-o)), transparent 65%),
     radial-gradient(55rem 40rem at 30% 100%, rgb(var(--mesh-c) / var(--mesh-o)), transparent 65%);
   background-attachment: fixed; }
 
-/* "Our story": the heading stays pinned while the milestones scroll in one by one */
-.glass-site .story-head { position: sticky; top: 5.25rem; z-index: 20; max-width: 44rem; margin-bottom: 1rem; padding: 1.25rem 2rem 1.4rem; border-radius: var(--g-radius);
-  background: var(--g-bg); border: 1px solid var(--g-border); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.4); backdrop-filter: blur(var(--g-blur)) saturate(1.4); box-shadow: var(--g-shadow); }
+/* "Our story": a full-width frosted band that stays pinned under the header while the milestones scroll in one by one,
+   and is released at the end of the section (a little bottom padding lets the last milestone clear the band first) */
+.glass-site .story-head { position: sticky; top: 4rem; z-index: 20; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); margin-bottom: 1rem;
+  padding: 1.1rem max(1rem, calc(50vw - 22rem)) 1.25rem; border-radius: 0; border-block: 1px solid rgb(var(--line) / .6);
+  background: rgb(var(--bg) / .78); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 14px 30px -24px rgb(0 0 0 / .35); transition: top .45s cubic-bezier(.2,.7,.2,1); }
+html:has(.site-header[data-hidden="true"]) .glass-site .story-head { top: 0; }
 .glass-site .story-head h2 { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
+.glass-site :has(> .story-head) { padding-bottom: 2rem; }
 
 /* ---------- The glass container ---------- */
 .glass-site .border.hairline.bg-raised,
@@ -37,26 +45,25 @@
 /* stat grids drawn with 1px gaps become one rounded glass panel */
 .glass-site .grid.gap-px.border.hairline.bg-line { border-radius: var(--g-radius); overflow: hidden; border-color: var(--g-border); box-shadow: var(--g-shadow); }
 
-/* image cards: sharp-cornered tiles; the text box inside has soft top corners, shows only the title,
-   and grows on hover to reveal the category, location and arrow */
+/* image cards: sharp tiles that never change size; hovering only zooms the photo, thickens the fog under the text
+   and draws the red line across. The caption spans the full width with soft top corners. */
 .glass-site .card-media { border-radius: var(--g-radius); }
 .glass-site .card-lift.aspect-\[4\/5\] { border-radius: 0; box-shadow: 0 20px 40px -24px rgb(0 0 0 / .5); }
-.glass-site .card-lift.aspect-\[4\/5\] > .bg-gradient-to-t { background-image: linear-gradient(to top, rgb(0 0 0 / .35), transparent 45%); }
-.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 { inset-inline: .75rem; padding: .95rem 1.1rem 1rem; border-radius: 1rem 1rem 0 0;
-  background: rgb(15 23 42 / .42); border: 1px solid rgb(255 255 255 / .16); border-bottom: 0;
-  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: padding .5s cubic-bezier(.2,.7,.2,1), background-color .4s ease; }
-.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > p,
-.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > div { max-height: 0; opacity: 0; overflow: hidden; margin: 0;
-  transition: max-height .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease, margin .5s cubic-bezier(.2,.7,.2,1); }
+.glass-site .card-lift.aspect-\[4\/5\]:hover { transform: none; }
+.glass-site .card-lift.aspect-\[4\/5\] > .bg-gradient-to-t { background-image: linear-gradient(to top, rgb(0 0 0 / .3), transparent 40%); }
+.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 { inset-inline: 0; padding: 1rem 1.25rem 1.1rem; border-radius: 1rem 1rem 0 0;
+  background: rgb(15 23 42 / .22); border-top: 1px solid rgb(255 255 255 / .18);
+  -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
+  transition: background-color .5s ease, -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease; }
+.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > p, .glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > div { display: none; }
 .glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > h3 { margin: 0; }
-.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > span { display: none; }
-.glass-site .card-lift.aspect-\[4\/5\]:hover > .absolute.bottom-0, .glass-site .card-lift.aspect-\[4\/5\]:focus-visible > .absolute.bottom-0 { padding-block: 1.25rem 1.4rem; background: rgb(15 23 42 / .6); }
-.glass-site .card-lift.aspect-\[4\/5\]:hover > .absolute.bottom-0 > p, .glass-site .card-lift.aspect-\[4\/5\]:focus-visible > .absolute.bottom-0 > p { max-height: 2rem; opacity: 1; margin-bottom: .35rem; }
-.glass-site .card-lift.aspect-\[4\/5\]:hover > .absolute.bottom-0 > div, .glass-site .card-lift.aspect-\[4\/5\]:focus-visible > .absolute.bottom-0 > div { max-height: 2rem; opacity: 1; margin-top: .6rem; }
+.glass-site .card-lift.aspect-\[4\/5\] > .absolute.bottom-0 > span { display: block; margin-top: .7rem; width: 2rem; transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.glass-site .card-lift.aspect-\[4\/5\]:hover > .absolute.bottom-0, .glass-site .card-lift.aspect-\[4\/5\]:focus-visible > .absolute.bottom-0 {
+  background: rgb(15 23 42 / .45); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+.glass-site .card-lift.aspect-\[4\/5\]:hover > .absolute.bottom-0 > span, .glass-site .card-lift.aspect-\[4\/5\]:focus-visible > .absolute.bottom-0 > span { width: 100%; }
 
 /* ---------- Controls ---------- */
 .glass-site .input { border-radius: var(--g-radius-sm); background: rgb(var(--raised) / .75); }
-.glass-site a.border.hairline:not(.bg-raised), .glass-site button.border.hairline { border-radius: 9999px; }   /* filter pills, pagination */
 .glass-site .btn, .glass-site .btn-v2 { border-radius: var(--g-radius-sm); }
 
 /* ---------- Call to action: same card, the grid lines give way to a soft red colour wash ---------- */

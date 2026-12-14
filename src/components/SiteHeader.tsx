@@ -62,7 +62,7 @@ export default function SiteHeader({ locale, links, contactHref, labels, logo }:
       initial={{ y: "-100%", opacity: 0 }}
       animate={{ y: shown, opacity: 1 }}
       transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-      data-top={!(scrolled || open)} className={`site-header fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+      data-top={!(scrolled || open)} data-hidden={hidden && !open} className={`site-header fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
         scrolled || open ? "border-line bg-bg/85 shadow-[0_8px_30px_-18px_rgb(0_0_0/.35)] backdrop-blur-xl" : "border-transparent bg-transparent"
       }`}
     >

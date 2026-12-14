@@ -26,10 +26,6 @@ html.js:has(.site-header[data-top="true"]) .glass-home .home-stats > ul { opacit
 
 /* ---------- Selected projects, leadership & group companies: the soft colour wash (see ../glass-site.css) ---------- */
 .glass-home .projects-band { background: transparent; }
-.glass-home .projects-band [role="tablist"] { display: inline-flex; padding: .35rem; gap: .35rem; border-radius: 9999px; background: var(--g-bg); border: 1px solid var(--g-border);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--g-shadow); }
-.glass-home .projects-band [role="tab"] { border-radius: 9999px; border-color: transparent; }
-.glass-home .projects-band [role="tab"][aria-selected="false"]:hover { background: rgb(var(--brand) / .08); }
 .glass-home .leaders-band .person-tile .img-zoom { margin: .6rem .6rem 0; border-radius: calc(var(--g-radius) - .4rem); }
 .glass-home .subs-band .card-lift > .img-zoom { margin: .6rem .6rem 0; border-radius: calc(var(--g-radius) - .4rem); }
 
