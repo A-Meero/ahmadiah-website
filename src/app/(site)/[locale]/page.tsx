@@ -20,6 +20,7 @@ import { getFigures, splitNumber } from "@/lib/figures";
 import ClientMark from "@/components/ClientMark";
 import { getLogo } from "@/components/Logo";
 import fs from "node:fs";
+import "./glass-home.css";
 import path from "node:path";
 
 // Served from the page cache (see the locale layout); any admin save refreshes it, so the hero mode / text chosen
@@ -65,7 +66,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const arrow = <span className="arr" aria-hidden>→</span>;
 
   return (
-    <>
+    <div className="glass-home">
       {settings.mode === "cover" ? (
         <HeroCover
           copy={{ eyebrow: txt.heroEyebrow, title: txt.heroTitle, sub: txt.heroSub, cta: txt.heroCta, cta2: txt.heroCta2, scroll: d.hero.scroll, project: ui.project, slide: ui.slide, ctaHref: `/${locale}/projects`, cta2Href: `/${locale}/contact` }}
@@ -75,7 +76,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       )}
 
       {/* numbers */}
-      {stats.length > 0 && <section className="border-y hairline bg-surface">
+      {stats.length > 0 && <section className="home-stats border-y hairline bg-surface">
         <ul className={`container-x grid grid-cols-2 ${["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4"][stats.length]}`}>
           {stats.map((s, i) => { const num = splitNumber(s.value); return (
             <Reveal as="li" key={s.id} delay={i * 90} className="border-b hairline lg:border-b-0 lg:border-s lg:first:border-s-0">
@@ -101,7 +102,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* vision & mission */}
-      <VisionMission locale={locale} txt={txt} className="container-x pb-28" />
+      <div className="vm-band"><VisionMission locale={locale} txt={txt} className="container-x pb-28" /></div>
 
       {/* projects: category tabs + image-led cards (replaces the old "featured" grid) */}
       <ScaleSection id="projects" className="flex min-h-[100svh] items-center bg-surface py-24">
@@ -134,8 +135,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* sectors: the company's divisions, each with its categories */}
       {(divisions.length > 0 || cats.length > 0) && (
-        <section className="bg-[#141517] text-[#eeece7] [&_.text-muted]:text-white/60">
+        <section className="sectors-band bg-[#141517] text-[#eeece7] [&_.text-muted]:text-white/60">
           <div className="container-x py-24">
+            <div className="sectors-panel">
             <Reveal><h2 className="font-display text-3xl sm:text-5xl">{d.home.sectors}</h2></Reveal>
             <Reveal delay={80}><p className="mt-4 max-w-xl text-muted">{d.home.sectorsSub}</p></Reveal>
             <ul className="mt-12 border-t border-white/15">
@@ -153,6 +155,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </Reveal>
               ))}
             </ul>
+            </div>
           </div>
         </section>
       )}
@@ -231,10 +234,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       )}
 
       {/* call to action */}
-      <section className="relative overflow-hidden bg-brand py-24 sm:py-32">
+      <section className="cta-band relative overflow-hidden bg-brand py-24 sm:py-32">
         <div aria-hidden className="absolute inset-0 opacity-[.12]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
         <div className="container-x relative">
-          <Reveal variant="zoom" className="relative mx-auto grid max-w-5xl gap-10 bg-white p-8 text-[#141517] shadow-[0_40px_80px_-30px_rgb(0_0_0/.6)] sm:p-14 md:grid-cols-12 md:items-center">
+          <Reveal variant="zoom" className="cta-card relative mx-auto grid max-w-5xl gap-10 bg-white p-8 text-[#141517] shadow-[0_40px_80px_-30px_rgb(0_0_0/.6)] sm:p-14 md:grid-cols-12 md:items-center">
             <span aria-hidden className="absolute -start-3 -top-3 h-14 w-14 border-s-4 border-t-4 border-solid border-[#141517]" />
             <span aria-hidden className="absolute -bottom-3 -end-3 h-14 w-14 border-b-4 border-e-4 border-solid border-[#141517]" />
             <div className="md:col-span-7">
@@ -249,6 +252,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </Reveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }
