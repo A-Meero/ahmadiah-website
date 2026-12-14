@@ -38,7 +38,7 @@ export function Card({ title, children }: { title?: string; children: ReactNode 
 
 const BADGE: Record<string, string> = { DRAFT: "bg-surface text-muted", REVIEW: "bg-amber-100 text-amber-900", PUBLISHED: "bg-green-100 text-green-900", ARCHIVED: "bg-neutral-200 text-neutral-700", CLOSED: "bg-neutral-200 text-neutral-700" };
 export function Badge({ status }: { status: string }) {
-  return <span className={`inline-block px-2 py-0.5 text-xs font-semibold ${BADGE[status] ?? BADGE.DRAFT}`}>{status}</span>;
+  return <span className={`admin-badge inline-block px-2 py-0.5 text-xs font-semibold ${BADGE[status] ?? BADGE.DRAFT}`}>{status}</span>;
 }
 
 export function Notice({ sp }: { sp: Record<string, string | undefined> }) {

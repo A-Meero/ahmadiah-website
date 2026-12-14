@@ -1,0 +1,52 @@
+/* =====================================================================================================
+   ADMIN PANEL THEME: rounded, softly shadowed containers in the spirit of the PMV Workflow sign-in card.
+   Everything is scoped under .admin-ui (set on the panel wrapper in ./layout.tsx), so the public site is
+   untouched. To revert: remove the `import "./admin-theme.css"` line and the "admin-ui" class in layout.tsx.
+   ===================================================================================================== */
+.admin-ui { --r-lg: 1.25rem; --r-md: .75rem; --r-sm: .5rem; --card-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -12px rgb(15 23 42 / .12); }
+:root[data-theme="dark"] .admin-ui { --card-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px -12px rgb(0 0 0 / .55); }
+
+/* ---------- Layout: sidebar + content ---------- */
+.admin-ui .admin-aside { background: rgb(var(--raised)); }
+@media (min-width: 768px) {
+  .admin-ui .admin-aside { position: sticky; overflow-y: auto; margin: .75rem 0 .75rem .75rem; height: calc(100vh - 1.5rem); top: .75rem;
+    border: 1px solid rgb(var(--line) / .7); border-radius: var(--r-lg); box-shadow: var(--card-shadow); }
+}
+.admin-ui .admin-nav a { border-radius: var(--r-sm); font-weight: 500; color: rgb(var(--muted)); }
+.admin-ui .admin-nav a:hover { background: rgb(var(--brand) / .08); color: rgb(var(--brand)); }
+.admin-ui .admin-nav a > span { border-radius: 9999px; }
+
+/* ---------- Containers & cards ---------- */
+.admin-ui .border.bg-raised,
+.admin-ui .border.bg-surface,
+.admin-ui .border.bg-bg { border-radius: var(--r-lg); border-color: rgb(var(--line) / .7); }
+.admin-ui .border.bg-raised { box-shadow: var(--card-shadow); }
+.admin-ui section.border.bg-raised > h2 { font-size: 1.125rem; font-weight: 600; font-family: var(--font-sans), system-ui, sans-serif; letter-spacing: -.01em; }
+.admin-ui .border.p-4:not(.bg-raised) { border-radius: var(--r-md); }  /* option tiles, e.g. role pickers */
+.admin-ui details.border { border-radius: var(--r-md); }
+
+/* Bordered lists become a rounded card */
+.admin-ui ul.divide-y.border-y { border: 1px solid rgb(var(--line) / .7); border-radius: var(--r-lg); background: rgb(var(--raised)); box-shadow: var(--card-shadow); overflow: hidden; }
+.admin-ui ul.divide-y.border-y > li { padding-inline: 1.25rem; }
+
+/* Tables */
+.admin-ui table { border-collapse: separate; border-spacing: 0; background: rgb(var(--raised)); border: 1px solid rgb(var(--line) / .7); border-radius: var(--r-lg); box-shadow: var(--card-shadow); overflow: hidden; }
+.admin-ui table thead { background: rgb(var(--surface) / .7); }
+.admin-ui table th, .admin-ui table td { padding-inline: .9rem; }
+.admin-ui table th { padding-block: .75rem; }
+.admin-ui table tbody tr { transition: background-color .2s ease; }
+.admin-ui table tbody tr:hover { background: rgb(var(--brand) / .04); }
+
+/* Sticky save bars */
+.admin-ui .sticky.bottom-0.border-t { border: 1px solid rgb(var(--line) / .7); border-radius: var(--r-lg); padding-inline: 1rem; margin-top: 1rem; background: rgb(var(--raised) / .9);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: var(--card-shadow); }
+
+/* Alerts and notices */
+.admin-ui [role="alert"], .admin-ui [role="status"], .admin-ui p.border.p-3 { border-radius: var(--r-md); }
+
+/* ---------- Controls ---------- */
+.admin-ui .input { border-radius: var(--r-md); }
+.admin-ui .btn { border-radius: var(--r-md); }
+.admin-ui .btn:hover, .admin-ui .btn:focus-visible { transform: translateY(-1px); }
+.admin-ui img.border { border-radius: var(--r-sm); }
+.admin-ui .admin-badge { border-radius: 9999px; padding-inline: .6rem; }
