@@ -121,7 +121,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {milestones.length > 0 && (
         <section id="story" className="bg-surface border-y hairline py-28">
           <div className="container-x">
-            <Reveal className="mx-auto max-w-2xl text-center">
+            <Reveal className="story-head mx-auto max-w-2xl text-center">
               <p className="eyebrow">{d.hero.eyebrow}</p>
               <h2 className="font-display mt-3 text-3xl sm:text-5xl">{d.sections.heritage}</h2>
               <p className="mt-4 text-muted">{d.home.storySub}</p>

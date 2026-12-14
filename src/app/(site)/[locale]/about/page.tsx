@@ -64,7 +64,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
 
       {milestones.length > 0 && (
         <section className="mt-28">
-          <Reveal className="mx-auto max-w-2xl text-center"><h2 className="font-display text-3xl sm:text-5xl">{d.sections.heritage}</h2><p className="mt-4 text-muted">{d.home.storySub}</p></Reveal>
+          <Reveal className="story-head mx-auto max-w-2xl text-center"><h2 className="font-display text-3xl sm:text-5xl">{d.sections.heritage}</h2><p className="mt-4 text-muted">{d.home.storySub}</p></Reveal>
           <div className="mt-14"><Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath, icon: milestoneIcon(m.titleEn, m.icon), invertDark: !!m.imagePath && !m.imageDarkPath }))} /></div>
         </section>
       )}
