@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import WelcomeHero from "@/components/admin/WelcomeHero";
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
-  await requireUser();
+  const user = await requireUser();
   const sp = await searchParams;
   const drafts = await Promise.all([
     ["Our story milestones", "/admin/content/milestones", db.milestone.count({ where: { status: "DRAFT" } })],
@@ -26,10 +27,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ];
   return (
     <div>
-      <h1 className="font-display text-3xl">Dashboard</h1>
+      <WelcomeHero name={user.name} />
       {sp.denied && <p role="alert" className="mt-4 border border-brand bg-brand/10 p-3 text-sm text-brand">You don't have permission to open that page.</p>}
-      <ul className="mt-8 grid gap-px border hairline bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(([l, n, h]) => <li key={l} className="bg-raised"><Link href={h} className="block p-5 hover:text-brand"><p className="font-display text-4xl">{n}</p><p className="mt-1 text-sm text-muted">{l}</p></Link></li>)}
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map(([l, n, h]) => <li key={l} className="lift overflow-hidden rounded-2xl border hairline bg-raised"><Link href={h} className="block p-5 hover:text-brand"><p className="font-display text-4xl">{n}</p><p className="mt-1 text-sm text-muted">{l}</p></Link></li>)}
       </ul>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/admin/projects/new" className="btn">New project</Link>

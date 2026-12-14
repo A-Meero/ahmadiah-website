@@ -1,0 +1,36 @@
+/* =====================================================================================================
+   ADMIN SIGN-IN PAGE: glass card over a full-bleed photo (modelled on the PMV Workflow sign-in page).
+   Only used by src/app/admin/login/page.tsx. Delete this file and restore page.tsx to revert.
+   ===================================================================================================== */
+.auth-shell { position: relative; display: flex; flex-direction: column; min-height: 100vh; overflow: hidden; background: #0f172a; color: #fff; font-family: "Segoe UI", var(--font-sans), system-ui, sans-serif; }
+.auth-bg { object-fit: cover; object-position: center; }
+.auth-scrim { position: absolute; inset: 0; background: rgb(2 6 23 / .15); }
+.auth-main { position: relative; z-index: 10; flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
+.auth-card { width: 100%; max-width: 440px; padding: 1.75rem; border-radius: 1.5rem; border: 1px solid rgb(255 255 255 / .2); background: rgb(15 23 42 / .3);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .4); }
+@media (min-width: 640px) { .auth-card { padding: 2.25rem; } }
+
+.auth-field { display: flex; align-items: center; gap: .625rem; padding-inline: .875rem; border-radius: .75rem; border: 1px solid rgb(255 255 255 / .25); background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .7);
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.auth-field:focus-within { border-color: rgb(255 255 255 / .7); background: rgb(255 255 255 / .15); box-shadow: 0 0 0 2px rgb(255 255 255 / .25); }
+.auth-field svg { flex-shrink: 0; }
+.auth-field input { width: 100%; padding: .625rem 0; background: transparent; border: 0; outline: none; color: #fff; font-size: .875rem; }
+.auth-field input::placeholder { color: rgb(255 255 255 / .6); }
+.auth-field input:-webkit-autofill, .auth-field input:autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 600000s, color 600000s; box-shadow: 0 0 0 1000px transparent inset; }
+.auth-shell label:has(> .input:focus) { color: inherit; }
+
+.auth-submit { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; padding: .625rem 1rem; border-radius: .75rem; background: #d32f2f; color: #fff;
+  font-size: .875rem; font-weight: 600; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .2), 0 4px 6px -4px rgb(0 0 0 / .2); transition: background-color .2s ease, transform .2s ease; }
+.auth-submit:hover { background: #b71c1c; }
+.auth-submit:active { transform: scale(.99); }
+.auth-submit svg { transition: transform .25s ease; }
+.auth-submit:hover svg { transform: translateX(3px); }
+
+.auth-secondary { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; padding: .625rem 1rem; border-radius: .75rem; border: 1px solid rgb(255 255 255 / .3);
+  background: rgb(255 255 255 / .05); color: #fff; font-size: .875rem; font-weight: 500; transition: background-color .2s ease; }
+.auth-secondary:hover { background: rgb(255 255 255 / .15); }
+
+.auth-alert { padding: .75rem 1rem; border-radius: .75rem; border: 1px solid rgb(255 138 128 / .6); background: rgb(211 47 47 / .25); color: #ffd6d2; font-size: .875rem; }
+.auth-shell :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.auth-footer { position: relative; z-index: 10; padding: 0 1.5rem 1.25rem; text-align: center; font-size: .75rem; color: rgb(255 255 255 / .8); text-shadow: 0 1px 2px rgb(0 0 0 / .6); }
+@media (min-width: 640px) { .auth-footer { text-align: right; } }
