@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { isLocale, t2, tr, type Locale } from "@/lib/i18n";
 import Reveal from "@/components/Reveal";
 import PersonCard, { initialsOf } from "@/components/PersonCard";
+import LeaderBand from "@/components/LeaderBand";
 
 export const metadata = { title: "Leadership" };
 
@@ -80,8 +81,8 @@ export default async function Leadership({ params }: { params: Promise<{ locale:
       {management.length > 0 && (
         <section className="container-x mt-28">
           {head(ar ? "القيادة اليوم" : "Leading today", ar ? "الإدارة التنفيذية ومجلس الإدارة" : "Executive Management & Board of Directors")}
-          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {management.map((p, i) => <Reveal as="li" key={p.id} delay={(i % 4) * 90}><PersonCard p={p} locale={locale} size="lg" featured={i === 0} /></Reveal>)}
+          <ul className="mt-12 grid gap-y-12">
+            {management.map((p, i) => <Reveal as="li" key={p.id} delay={0}><LeaderBand p={p} locale={locale} full /></Reveal>)}
           </ul>
         </section>
       )}

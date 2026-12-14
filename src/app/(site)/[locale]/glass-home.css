@@ -27,7 +27,6 @@ html.js:has(.site-header[data-top="true"]) .glass-home .home-stats > ul { opacit
 /* ---------- Selected projects, leadership & group companies: the soft colour wash (see ../glass-site.css) ---------- */
 .glass-home .projects-band { background: transparent; }
 .glass-home .leaders-band .person-tile .img-zoom { margin: .6rem .6rem 0; border-radius: calc(var(--g-radius) - .4rem); }
-.glass-home .subs-band .card-lift > .img-zoom { margin: .6rem .6rem 0; border-radius: calc(var(--g-radius) - .4rem); }
 
 /* ---------- What we build: one glass panel over the night aerial ---------- */
 .glass-home .sectors-band { position: relative; isolation: isolate; background: #0b0d12; }
@@ -36,3 +35,20 @@ html.js:has(.site-header[data-top="true"]) .glass-home .home-stats > ul { opacit
 .glass-home .sectors-panel { padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--g-radius); border: 1px solid rgb(255 255 255 / .18); background: rgb(15 23 42 / .32);
   -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .5); }
 .glass-home .sectors-panel ul > li:last-child { border-bottom: 0; }
+
+/* ---------- Group companies: blurred first gallery photo, dark shade, logo on a frosted plate ---------- */
+.glass-home .company-tile { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; background: #15171a; box-shadow: 0 20px 40px -24px rgb(0 0 0 / .5); }
+.glass-home .company-tile__bg { object-fit: cover; filter: blur(3px) saturate(1.05); transform: scale(1.08); transition: transform 1s cubic-bezier(.2,.7,.2,1), filter .6s ease; }
+.glass-home .company-tile:hover .company-tile__bg { transform: scale(1.14); filter: blur(1.5px) saturate(1.1); }
+.glass-home .company-tile__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 12 16 / .55) 0%, rgb(10 12 16 / .25) 45%, rgb(10 12 16 / .8) 100%); }
+.glass-home .company-tile__logo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 8.5rem; height: 6rem;
+  background: rgb(255 255 255 / .88); border: 1px solid rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 18px 36px -16px rgb(0 0 0 / .6); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.glass-home .company-tile:hover .company-tile__logo { transform: translate(-50%, -56%); }
+.glass-home .company-tile__text { position: absolute; inset-inline: 0; bottom: 0; padding: 1.1rem 1.25rem 1.2rem; color: #fff; }
+.glass-home .company-tile__name { display: block; font-family: var(--font-display), serif; font-size: 1.2rem; line-height: 1.3; }
+.glass-home .company-tile__desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-height: 0; opacity: 0; margin-top: 0; font-size: .85rem; color: rgb(255 255 255 / .8);
+  transition: max-height .5s cubic-bezier(.2,.7,.2,1), opacity .4s ease, margin .5s ease; }
+.glass-home .company-tile:hover .company-tile__desc { max-height: 3rem; opacity: 1; margin-top: .4rem; }
+.glass-home .company-tile__line { display: block; height: 2px; width: 2rem; margin-top: .7rem; background: rgb(var(--brand)); transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.glass-home .company-tile:hover .company-tile__line { width: 100%; }

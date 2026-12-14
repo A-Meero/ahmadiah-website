@@ -12,11 +12,11 @@
 /* Soft colour-wash backdrop behind every page (no lines or dots), so the frosted cards have something to blur.
    Light mode: warm sand, pale sky and a whisper of rose. Dark mode: deep navy, slate and a muted wine tone. */
 .glass-site { --mesh-a: 236 226 210; --mesh-b: 222 232 243; --mesh-c: 243 226 224; --mesh-o: .75;
-  /* soft pattern: gentle contour waves, very faint, tinted to the theme */
-  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cpath d='M0 30Q60 10 120 30T240 30M0 70Q60 50 120 70T240 70M0 110Q60 90 120 110T240 110' fill='none' stroke='%238a7b66' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
-  --pat-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cpath d='M0 30Q60 10 120 30T240 30M0 70Q60 50 120 70T240 70M0 110Q60 90 120 110T240 110' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1'/%3E%3C/svg%3E"); }
+  /* soft pattern: a fine dot grid, very faint, tinted to the theme */
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.1' fill='%238a7b66' fill-opacity='.22'/%3E%3C/svg%3E");
+  --pat-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.1' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] .glass-site { --mesh-a: 22 30 48; --mesh-b: 30 36 46; --mesh-c: 52 24 30; --mesh-o: .9;
-  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cpath d='M0 30Q60 10 120 30T240 30M0 70Q60 50 120 70T240 70M0 110Q60 90 120 110T240 110' fill='none' stroke='%23c8d2e6' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E"); }
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.1' fill='%23c8d2e6' fill-opacity='.13'/%3E%3C/svg%3E"); }
 .glass-site { --mesh: radial-gradient(70rem 45rem at 0% 0%, rgb(var(--mesh-a) / var(--mesh-o)), transparent 65%),
     radial-gradient(60rem 45rem at 100% 30%, rgb(var(--mesh-b) / var(--mesh-o)), transparent 65%),
     radial-gradient(55rem 40rem at 30% 100%, rgb(var(--mesh-c) / var(--mesh-o)), transparent 65%);
@@ -74,6 +74,17 @@ html:has(.site-header[data-hidden="true"]) .glass-site .story-head { top: 0; }
 .glass-site .cta-classic { background: var(--pat-white), radial-gradient(60rem 40rem at 15% 10%, rgb(235 60 60), transparent 70%), radial-gradient(50rem 40rem at 90% 90%, rgb(150 0 10), transparent 70%), rgb(var(--brand)); }
 :root[data-theme="dark"] .glass-site .cta-classic { background: var(--pat-white), radial-gradient(60rem 40rem at 15% 10%, rgb(200 40 45), transparent 70%), radial-gradient(50rem 40rem at 90% 90%, rgb(90 0 8), transparent 70%), rgb(150 10 15); }
 .glass-site .cta-classic > div[aria-hidden].absolute { display: none; }
+/* the call to action and the footer read as one continuous red section: same fixed backdrop, no divider */
+.glass-site .cta-classic, html:has(.glass-site .cta-classic) footer { background-attachment: fixed !important; }
+html:has(.glass-site .cta-classic) footer { --pat-white-ft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.1' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"); }
+html:has(.glass-site .cta-classic) footer { --red-wash: var(--pat-white-ft), radial-gradient(60rem 40rem at 15% 10%, rgb(235 60 60), transparent 70%), radial-gradient(50rem 40rem at 90% 90%, rgb(150 0 10), transparent 70%), rgb(204 0 0);
+  background: var(--red-wash); background-attachment: fixed; color: #fff; border-top: 0;
+  --ink: 255 255 255; --muted: 255 225 225; --line: 255 255 255; --brand: 255 255 255; }
+:root[data-theme="dark"]:has(.glass-site .cta-classic) footer { --red-wash: var(--pat-white-ft), radial-gradient(60rem 40rem at 15% 10%, rgb(200 40 45), transparent 70%), radial-gradient(50rem 40rem at 90% 90%, rgb(90 0 8), transparent 70%), rgb(150 10 15); }
+html:has(.glass-site .cta-classic) footer * { border-color: rgb(255 255 255 / .25); }
+html:has(.glass-site .cta-classic) footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+html:has(.glass-site .cta-classic) footer img { filter: brightness(0) invert(1); }
+.glass-site .cta-classic { padding-bottom: 5rem; }
 
 /* ---------- Calm areas: the colour wash without the pattern ---------- */
 .glass-site .no-pattern { position: relative; isolation: isolate; }
@@ -81,7 +92,8 @@ html:has(.site-header[data-hidden="true"]) .glass-site .story-head { top: 0; }
   background-color: rgb(var(--bg)); background-image: var(--mesh); background-attachment: fixed; }
 
 /* ---------- Gradient bands (e.g. the clients strip) ---------- */
-.glass-site .gradient-band { background: linear-gradient(120deg, rgb(var(--mesh-a) / .9) 0%, rgb(var(--surface)) 40%, rgb(var(--mesh-b) / .9) 75%, rgb(var(--mesh-c) / .8) 100%); }
+.glass-site .gradient-band { background: linear-gradient(115deg, rgb(240 230 214) 0%, rgb(var(--surface)) 38%, rgb(246 226 222) 72%, rgb(236 205 200) 100%); }
+:root[data-theme="dark"] .glass-site .gradient-band { background: linear-gradient(115deg, rgb(30 28 26) 0%, rgb(var(--surface)) 40%, rgb(44 26 28) 75%, rgb(62 26 30) 100%); }
 
 /* ---------- Keep these exactly as before ---------- */
 .glass-site .cta-classic .btn, .glass-site #top .btn-v2 { border-radius: 0; }

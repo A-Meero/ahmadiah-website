@@ -6,7 +6,7 @@ import { isLocale, t2, tr } from "@/lib/i18n";
 import Hero from "@/components/Hero";
 import HeroCover from "@/components/HeroCover";
 import ScaleSection from "@/components/ScaleSection";
-import PersonCard from "@/components/PersonCard";
+import LeaderBand from "@/components/LeaderBand";
 import ProjectsShowcase from "@/components/ProjectsShowcase";
 import ShowcaseReveal from "@/components/ShowcaseReveal";
 import { getHomeSettings, homeText, uiLabels } from "@/lib/home-settings";
@@ -117,22 +117,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </ScaleSection>
 
-      {/* our story: timeline */}
-      {milestones.length > 0 && (
-        <section id="story" className="bg-surface border-y hairline py-28">
-          <div className="container-x">
-            <Reveal className="story-head mx-auto max-w-2xl text-center">
-              <p className="eyebrow">{d.hero.eyebrow}</p>
-              <h2 className="font-display mt-3 text-3xl sm:text-5xl">{d.sections.heritage}</h2>
-              <p className="mt-4 text-muted">{d.home.storySub}</p>
-            </Reveal>
-            <div className="mt-16">
-              <Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath, icon: milestoneIcon(m.titleEn, m.icon), invertDark: !!m.imagePath && !m.imageDarkPath }))} />
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* sectors: the company's divisions, each with its categories */}
       {(divisions.length > 0 || cats.length > 0) && (
         <section className="sectors-band bg-[#141517] text-[#eeece7] [&_.text-muted]:text-white/60">
@@ -168,8 +152,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <h2 className="font-display text-3xl sm:text-5xl">{d.nav.leadership}</h2>
               <Link href={`/${locale}/leadership`} className="link-arrow u-link text-sm font-semibold text-brand">{d.common.viewAll} {arrow}</Link>
             </Reveal>
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {leaders.slice(0, 4).map((p, i) => <Reveal as="li" key={p.id} delay={(i % 4) * 90}><PersonCard p={p} locale={locale} size="lg" /></Reveal>)}
+            <ul className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-2">
+              {leaders.slice(0, 4).map((p, i) => <Reveal as="li" key={p.id} delay={(i % 2) * 120}><LeaderBand p={p} locale={locale} href={`/${locale}/leadership`} /></Reveal>)}
             </ul>
           </div>
         </section>
@@ -185,22 +169,40 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </Reveal>
             <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {subs.map((s, i) => {
-                const cover = s.imagePath ?? s.images[0]?.path ?? null;
+                // first gallery picture (falls back to the main picture, then to a house photo), shown softly blurred under the logo
+                const cover = s.images[0]?.path ?? s.imagePath ?? "/brand/admin/login-bg.webp";
+                const name = t2(s, "name", locale);
                 return (
                   <Reveal as="li" key={s.id} delay={(i % 3) * 100}>
-                    <Link href={`/${locale}/subsidiaries/${s.slug}`} className="group card-lift flex h-full flex-col border hairline bg-raised">
-                      <div className="img-zoom relative aspect-[16/10] overflow-hidden bg-surface">
-                        {cover ? <Image src={cover} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" quality={70} className="object-cover" />
-                          : <div className="grid h-full place-items-center"><ClientMark name={t2(s, "name", locale)} src={s.logoPath} size={64} /></div>}
-                      </div>
-                      <div className="flex flex-1 flex-col justify-between p-6">
-                        <p className="font-display text-xl">{t2(s, "name", locale)}</p>
-                        <p className="mt-3 line-clamp-2 text-sm text-muted">{t2(s, "desc", locale)}</p>
-                      </div>
+                    <Link href={`/${locale}/subsidiaries/${s.slug}`} className="company-tile group">
+                      <Image src={cover} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" quality={60} className="company-tile__bg" />
+                      <span className="company-tile__shade" aria-hidden />
+                      <span className="company-tile__logo"><ClientMark name={name} src={s.logoPath} size={72} /></span>
+                      <span className="company-tile__text">
+                        <span className="company-tile__name">{name}</span>
+                        <span className="company-tile__desc">{t2(s, "desc", locale)}</span>
+                        <span className="company-tile__line" aria-hidden />
+                      </span>
                     </Link>
                   </Reveal>);
               })}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {/* our story: timeline */}
+      {milestones.length > 0 && (
+        <section id="story" className="bg-surface border-y hairline py-28">
+          <div className="container-x">
+            <Reveal className="story-head mx-auto max-w-2xl text-center">
+              <p className="eyebrow">{d.hero.eyebrow}</p>
+              <h2 className="font-display mt-3 text-3xl sm:text-5xl">{d.sections.heritage}</h2>
+              <p className="mt-4 text-muted">{d.home.storySub}</p>
+            </Reveal>
+            <div className="mt-16">
+              <Timeline items={milestones.map((m) => ({ id: m.id, year: String(m.year), title: t2(m, "title", locale), text: t2(m, "text", locale), image: m.imagePath ?? m.imageDarkPath, imageDark: m.imageDarkPath ?? m.imagePath, icon: milestoneIcon(m.titleEn, m.icon), invertDark: !!m.imagePath && !m.imageDarkPath }))} />
+            </div>
           </div>
         </section>
       )}
