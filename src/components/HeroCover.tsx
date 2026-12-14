@@ -84,14 +84,12 @@ export default function HeroCover({ copy, slides }: { copy: Copy; slides: Slide[
         <div className="absolute inset-y-0 start-0 w-1.5 bg-brand" aria-hidden />
 
         <motion.div style={reduce ? undefined : { y: textY, opacity: textOp }} className="container-x relative z-10 flex h-full flex-col justify-end pb-24 pt-28">
-          <div className="hero-copy">
           <p className="eyebrow hero-in !text-white/80" style={{ ["--i" as string]: 0 }}>{copy.eyebrow}</p>
           <h1 style={{ ["--i" as string]: 1 }} className="hero-in font-display mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-5xl lg:text-[4.25rem]">{copy.title}</h1>
           <p style={{ ["--i" as string]: 2 }} className="hero-in mt-5 max-w-xl text-base text-white/75 sm:text-lg">{copy.sub}</p>
           <div style={{ ["--i" as string]: 3 }} className="hero-in mt-9 flex flex-wrap gap-3">
             <Link href={copy.ctaHref} className="btn-v2 btn-v2-light group">{copy.cta} <span className="arrow">→</span></Link>
             <Link href={copy.cta2Href} className="btn-v2 btn-v2-outline-light">{copy.cta2}</Link>
-          </div>
           </div>
         </motion.div>
 
@@ -109,7 +107,6 @@ export default function HeroCover({ copy, slides }: { copy: Copy; slides: Slide[
 
         {cur && (
           <Link href={cur.href} className="group absolute bottom-6 end-[clamp(1rem,4vw,3rem)] z-10 hidden text-end text-xs text-white/70 hover:text-white sm:block">
-            <span className="block uppercase tracking-widest">{copy.project}</span>
             <span className="link-u text-sm font-semibold text-white">{cur.title} <span className="arrow">→</span></span>
           </Link>
         )}

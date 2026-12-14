@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Fraunces, Inter, Cairo } from "next/font/google";
 import "../../globals.css";
+import "../glass-site.css";
 import { isLocale, dir, locales } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -57,7 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <ScrollUI label={tr(locale).common.top} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-brand focus:text-white focus:px-4 focus:py-2">Skip to content</a>
         <Header locale={locale} />
-        <main id="main">{children}</main>
+        <main id="main" className="glass-site">{children}</main>
         <Footer locale={locale} />
         <RevealObserver />
       </body>

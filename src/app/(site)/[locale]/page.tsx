@@ -105,7 +105,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <div className="vm-band"><VisionMission locale={locale} txt={txt} className="container-x pb-28" /></div>
 
       {/* projects: category tabs + image-led cards (replaces the old "featured" grid) */}
-      <ScaleSection id="projects" className="flex min-h-[100svh] items-center bg-surface py-24">
+      <ScaleSection id="projects" className="projects-band flex min-h-[100svh] items-center bg-surface py-24">
         <div className="container-x">
           <ShowcaseReveal>
             <p className="eyebrow">{txt.projectsEyebrow}</p>
@@ -162,7 +162,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* leadership */}
       {leaders.length > 0 && (
-        <section className="py-28">
+        <section className="leaders-band py-28">
           <div className="container-x">
             <Reveal className="flex items-end justify-between gap-4">
               <h2 className="font-display text-3xl sm:text-5xl">{d.nav.leadership}</h2>
@@ -177,7 +177,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* group companies */}
       {subs.length > 0 && (
-        <section className="py-28">
+        <section className="subs-band py-28">
           <div className="container-x">
             <Reveal className="flex items-end justify-between gap-4">
               <h2 className="font-display text-3xl sm:text-5xl">{d.sections.divisions}</h2>
@@ -234,10 +234,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       )}
 
       {/* call to action */}
-      <section className="cta-band relative overflow-hidden bg-brand py-24 sm:py-32">
+      <section className="cta-classic relative overflow-hidden bg-brand py-24 sm:py-32">
         <div aria-hidden className="absolute inset-0 opacity-[.12]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
         <div className="container-x relative">
-          <Reveal variant="zoom" className="cta-card relative mx-auto grid max-w-5xl gap-10 bg-white p-8 text-[#141517] shadow-[0_40px_80px_-30px_rgb(0_0_0/.6)] sm:p-14 md:grid-cols-12 md:items-center">
+          <Reveal variant="zoom" className="relative mx-auto grid max-w-5xl gap-10 bg-white p-8 text-[#141517] shadow-[0_40px_80px_-30px_rgb(0_0_0/.6)] sm:p-14 md:grid-cols-12 md:items-center">
             <span aria-hidden className="absolute -start-3 -top-3 h-14 w-14 border-s-4 border-t-4 border-solid border-[#141517]" />
             <span aria-hidden className="absolute -bottom-3 -end-3 h-14 w-14 border-b-4 border-e-4 border-solid border-[#141517]" />
             <div className="md:col-span-7">

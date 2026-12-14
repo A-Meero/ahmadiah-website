@@ -1,0 +1,42 @@
+/* =====================================================================================================
+   SITE-WIDE GLASS CONTAINERS. Rounded, frosted cards and panels on every public page, matching the home page.
+   Scoped under .glass-site (on <main> in [locale]/layout.tsx). To revert: remove the import and that class.
+   ===================================================================================================== */
+.glass-site { --g-radius: 1.25rem; --g-radius-sm: .75rem;
+  --g-bg: rgb(255 255 255 / .62); --g-border: rgb(255 255 255 / .75); --g-blur: 18px;
+  --g-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, 0 24px 50px -28px rgb(15 23 42 / .35);
+  --g-pattern: rgb(var(--ink) / .045); }
+:root[data-theme="dark"] .glass-site { --g-bg: rgb(33 36 40 / .55); --g-border: rgb(255 255 255 / .1);
+  --g-shadow: 0 1px 0 rgb(255 255 255 / .05) inset, 0 24px 50px -28px rgb(0 0 0 / .75); --g-pattern: rgb(255 255 255 / .04); }
+
+/* Faint blueprint grid + soft brand glow behind every page, so the frosted cards have something to blur */
+.glass-site { background-color: rgb(var(--bg));
+  background-image: radial-gradient(60rem 40rem at 100% 0%, rgb(var(--brand) / .06), transparent 60%),
+    radial-gradient(50rem 36rem at 0% 60%, rgb(var(--brand) / .045), transparent 60%),
+    linear-gradient(var(--g-pattern) 1px, transparent 1px), linear-gradient(90deg, var(--g-pattern) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px; }
+
+/* ---------- The glass container ---------- */
+.glass-site .border.hairline.bg-raised,
+.glass-site .border.hairline.bg-surface,
+.glass-site .person-tile {
+  border-radius: var(--g-radius); overflow: hidden; border-color: var(--g-border); background: var(--g-bg);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.4); backdrop-filter: blur(var(--g-blur)) saturate(1.4); box-shadow: var(--g-shadow); }
+.glass-site .person-tile.border-t-brand { border-top-color: rgb(var(--brand)); }
+/* image areas inside cards keep a lighter, solid backing for logos */
+.glass-site .border.hairline.bg-raised > .bg-surface, .glass-site .border.hairline.bg-raised .img-zoom.bg-surface { background: rgb(var(--surface) / .55); }
+
+/* stat grids drawn with 1px gaps become one rounded glass panel */
+.glass-site .grid.gap-px.border.hairline.bg-line { border-radius: var(--g-radius); overflow: hidden; border-color: var(--g-border); box-shadow: var(--g-shadow); }
+
+/* image cards (project tiles) */
+.glass-site .card-lift.aspect-\[4\/5\], .glass-site .card-media { border-radius: var(--g-radius); }
+.glass-site .card-lift.aspect-\[4\/5\] { box-shadow: 0 20px 40px -24px rgb(0 0 0 / .5); }
+
+/* ---------- Controls ---------- */
+.glass-site .input { border-radius: var(--g-radius-sm); background: rgb(var(--raised) / .75); }
+.glass-site a.border.hairline:not(.bg-raised), .glass-site button.border.hairline { border-radius: 9999px; }   /* filter pills, pagination */
+.glass-site .btn, .glass-site .btn-v2 { border-radius: var(--g-radius-sm); }
+
+/* ---------- Keep these exactly as before ---------- */
+.glass-site .cta-classic .btn, .glass-site #top .btn-v2 { border-radius: 0; }
