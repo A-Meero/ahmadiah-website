@@ -90,7 +90,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>}
 
       {/* about */}
-      <section className="container-x grid gap-10 py-28 md:grid-cols-12">
+      <section className="no-pattern container-x grid gap-10 py-28 md:grid-cols-12">
         <Reveal variant="start" className="md:col-span-5">
           <p className="eyebrow">{txt.heroEyebrow}</p>
           <h2 className="font-display mt-3 text-3xl sm:text-5xl">{txt.aboutTitle}</h2>
@@ -207,7 +207,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* clients marquee */}
       {clients.length > 0 && (
-        <section className="border-y hairline bg-surface py-20">
+        <section className="gradient-band border-y hairline bg-surface py-20">
           <div className="container-x">
             <Reveal className="flex items-end justify-between gap-4">
               <h2 className="font-display text-3xl sm:text-5xl">{d.sections.clients}</h2>
