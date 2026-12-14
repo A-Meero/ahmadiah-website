@@ -1,0 +1,13 @@
+/* Admin dashboard welcome banner (used only by WelcomeHero.tsx). Delete with the component to revert. */
+.welcome-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; border: 1px solid rgb(var(--line) / .7); background: rgb(var(--raised));
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -12px rgb(15 23 42 / .12); min-height: 8.5rem; }
+.welcome-hero__bg { position: absolute; inset: 0; z-index: -1; background: url("/brand/admin/hero-bg.webp") center 55% / cover no-repeat; }
+/* photo fades into the card colour on the text side, like a frosted sheet over the image */
+.welcome-hero__bg::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgb(var(--raised) / .92) 0%, rgb(var(--raised) / .72) 32%, rgb(var(--raised) / .25) 62%, rgb(var(--raised) / .05) 100%); }
+[dir="rtl"] .welcome-hero__bg::after { transform: scaleX(-1); }
+.welcome-hero__body { padding: 1.5rem 1.75rem; max-width: 40rem; }
+.welcome-hero__eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgb(var(--brand)); }
+.welcome-hero__title { margin-top: .6rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: rgb(var(--ink)); }
+.welcome-hero__sub { margin-top: .45rem; font-size: .9rem; color: rgb(var(--ink) / .8); }
+@media (min-width: 768px) { .welcome-hero__body { padding: 1.75rem 2rem; } }
