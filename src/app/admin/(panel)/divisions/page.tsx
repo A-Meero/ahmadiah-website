@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { Notice } from "@/components/admin/ui";
+import { WordLink, WordList } from "@/components/admin/WordTools";
 import { deleteCategory, deleteDivision, saveCategory, saveDivision } from "./actions";
 
 type Cat = { id: string; nameEn: string; nameAr: string; sort: number; divisionId: string | null; _count: { projects: number } };
@@ -18,6 +19,7 @@ function CategoryRow({ c, divisionId, divisions }: { c?: Cat; divisionId: string
       <div className="flex items-center gap-3 pb-1.5 text-sm">
         <button className="text-brand font-semibold">{c ? "Save" : "Add category"}</button>
         {c && <button formAction={deleteCategory} className="text-muted hover:text-brand" title={c._count.projects ? `${c._count.projects} project(s) use this category` : ""}>Delete</button>}
+        {c && <WordLink type="categories" id={c.id} />}
         {c && <span className="text-xs text-muted">{c._count.projects} project{c._count.projects === 1 ? "" : "s"}</span>}
       </div>
     </form>
@@ -38,6 +40,8 @@ export default async function Divisions({ searchParams }: { searchParams: Promis
         <h1 className="font-display text-3xl">Divisions & categories</h1>
         <p className="mt-2 text-sm text-muted">The company is split into divisions, and each division has its own project categories. A project picks one category (and so belongs to that category’s division). On the website, visitors filter projects by division, then by category.</p>
       </div>
+      <WordList type="divisions" returnTo="/admin/divisions" allLabel="Download all divisions as Word (.zip)" blankLabel="Blank document for a new division"
+        more={[{ type: "categories", allLabel: "Download all categories as Word (.zip)", blankLabel: "Blank document for a new category" }]} />
       <Notice sp={sp} />
 
       {divisions.map((d) => (
@@ -49,7 +53,7 @@ export default async function Divisions({ searchParams }: { searchParams: Promis
             <label className="text-sm font-medium">Description (English)<textarea name="descEn" defaultValue={d.descEn} rows={2} className="input mt-1" /></label>
             <label className="text-sm font-medium">Description (Arabic)<textarea name="descAr" defaultValue={d.descAr} rows={2} dir="rtl" className="input mt-1" /></label>
             <label className="w-28 text-sm font-medium">Order<input name="sort" type="number" defaultValue={d.sort} className="input mt-1" /></label>
-            <div className="flex items-end gap-4 text-sm"><button className="btn">Save division</button><button formAction={deleteDivision} className="text-muted hover:text-brand">Delete division</button></div>
+            <div className="flex items-end gap-4 text-sm"><button className="btn">Save division</button><button formAction={deleteDivision} className="text-muted hover:text-brand">Delete division</button><WordLink type="divisions" id={d.id} /></div>
           </form>
           <div className="mt-6 space-y-3 border-t hairline pt-5">
             <h3 className="font-display text-lg">Categories in {d.nameEn}</h3>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordEntry } from "@/components/admin/WordTools";
 import { IntentButton } from "@/components/admin/Bulk";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -59,6 +60,7 @@ export default async function EditVacancy({ params, searchParams }: { params: Pr
           {v && v.status !== "ARCHIVED" && <IntentButton intent="archive" className="btn btn-ghost">Archive</IntentButton>}
         </div>
       </form>
+      {v && <WordEntry type="vacancies" id={v.id} returnTo={`/admin/vacancies/${v.id}`} />}
     </div>
   );
 }

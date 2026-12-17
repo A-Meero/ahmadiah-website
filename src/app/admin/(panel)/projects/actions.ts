@@ -9,6 +9,7 @@ import { slugify } from "@/lib/slug";
 import { saveImage, saveModel } from "@/lib/media";
 import { fromDayInput } from "@/lib/dates";
 import { str } from "@/components/admin/ui";
+import { applyGalleryOrder } from "@/lib/gallery-order";
 
 async function uniqueSlug(base: string, id: string) {
   let slug = base, n = 2;
@@ -55,6 +56,7 @@ export async function saveProject(fd: FormData) {
   try {
     const cover = fd.get("cover");
     if (cover instanceof File && cover.size > 0) await db.project.update({ where: { id: p.id }, data: { coverPath: await saveImage(cover, `projects/${p.id}`) } });
+    else if (fd.get("removeCover") === "on") await db.project.update({ where: { id: p.id }, data: { coverPath: null } });
     const model = fd.get("model");
     if (model instanceof File && model.size > 0) await db.project.update({ where: { id: p.id }, data: { modelPath: await saveModel(model, `projects/${p.id}`) } });
     else if (fd.get("removeModel") === "on") await db.project.update({ where: { id: p.id }, data: { modelPath: null } });
@@ -62,7 +64,9 @@ export async function saveProject(fd: FormData) {
     if (remove.length) await db.projectImage.deleteMany({ where: { id: { in: remove }, projectId: p.id } });
     const gallery = fd.getAll("gallery").filter((f): f is File => f instanceof File && f.size > 0);
     let sort = await db.projectImage.count({ where: { projectId: p.id } });
-    for (const f of gallery) await db.projectImage.create({ data: { projectId: p.id, path: await saveImage(f, `projects/${p.id}`), sort: sort++ } });
+    const added: string[] = [];
+    for (const f of gallery) added.push((await db.projectImage.create({ data: { projectId: p.id, path: await saveImage(f, `projects/${p.id}`), sort: sort++ } })).id);
+    await applyGalleryOrder("projectImage", "projectId", p.id, str(fd, "galleryOrder"), added);
   } catch (e) {
     redirect(`/admin/projects/${p.id}?error=${encodeURIComponent((e as Error).message)}`);
   }

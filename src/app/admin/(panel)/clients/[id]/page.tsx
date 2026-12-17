@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordEntry } from "@/components/admin/WordTools";
 import { IntentButton } from "@/components/admin/Bulk";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -41,6 +42,7 @@ export default async function EditClient({ params, searchParams }: { params: Pro
         <div className="flex gap-3"><IntentButton intent="save" className="btn btn-ghost">Save</IntentButton><IntentButton intent="publish" className="btn">Publish</IntentButton>
           {c?.status === "PUBLISHED" && <IntentButton intent="unpublish" className="btn btn-ghost">Unpublish</IntentButton>}</div>
       </form>
+      {c && <WordEntry type="clients" id={c.id} returnTo={`/admin/clients/${c.id}`} />}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { parsePayload } from "@/lib/requests";
 import { Notice } from "@/components/admin/ui";
 import { approveRequest, rejectRequest, withdrawRequest } from "./actions";
 
-const HIDDEN = new Set(["id", "entity", "intent", "locale", "removeImage"]);
+const HIDDEN = new Set(["id", "entity", "intent", "locale", "removeImage", "galleryOrder"]);
 const pretty = (k: string) => k.replace(/^(en|ar)_/, (_, l) => `${l.toUpperCase()}: `).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 const KIND = { CREATE: "New", UPDATE: "Edit", DELETE: "Delete", BULK: "Bulk change" } as const;
 const BADGE: Record<string, string> = { PENDING: "bg-amber-100 text-amber-900", APPROVED: "bg-green-100 text-green-900", REJECTED: "bg-red-100 text-red-900", WITHDRAWN: "bg-neutral-200 text-neutral-700" };

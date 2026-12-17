@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordList } from "@/components/admin/WordTools";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { Badge, Notice } from "@/components/admin/ui";
@@ -13,6 +14,7 @@ export default async function ClientsAdmin({ searchParams }: { searchParams: Pro
   return (
     <div>
       <div className="flex items-center justify-between"><h1 className="font-display text-3xl">Clients</h1><Link href="/admin/clients/new" className="btn">New client</Link></div>
+      <WordList type="clients" returnTo="/admin/clients" />
       <div className="mt-4"><Notice sp={sp} /></div>
       <form action={bulkClients}>
         <div className="mt-2 flex flex-wrap items-center gap-2 border hairline bg-surface p-3 text-sm">

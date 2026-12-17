@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordList } from "@/components/admin/WordTools";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { Badge, Notice } from "@/components/admin/ui";
@@ -27,6 +28,7 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
           {["DRAFT", "REVIEW", "PUBLISHED", "ARCHIVED"].map((s) => <option key={s}>{s}</option>)}</select>
         <button className="btn btn-ghost">Filter</button>
       </form>
+      <WordList type="projects" returnTo="/admin/projects" query={{ q: sp.q, status: sp.status, page: String(page) }} allLabel="Download the projects on this page as Word (.zip)" />
       <div className="mt-4"><Notice sp={sp} /></div>
       <form action={bulkProjects}>
       <div className="mt-2 flex flex-wrap items-center gap-2 border hairline bg-surface p-3 text-sm">
