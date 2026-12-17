@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordList } from "@/components/admin/WordTools";
 import { IntentButton } from "@/components/admin/Bulk";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -19,6 +20,7 @@ export default async function Vacancies({ searchParams }: { searchParams: Promis
     <div>
       <div className="flex items-center justify-between"><h1 className="font-display text-3xl">Vacancies</h1><Link href="/admin/vacancies/new" className="btn">New vacancy</Link></div>
       <p className="mt-2 text-sm text-muted">A vacancy is visible on the website while its status is <strong>Published</strong>. Applications are accepted only inside its application window (and until you close them by hand).</p>
+      <WordList type="vacancies" returnTo="/admin/vacancies" />
       <div className="mt-4"><Notice sp={sp} /></div>
       <table className="mt-4 w-full text-sm"><thead className="text-xs uppercase tracking-wider text-muted"><tr><th className="py-2 text-start">Title</th><th className="text-start">Applications</th><th className="text-start">Application window</th><th className="text-start">Status</th><th /></tr></thead>
         <tbody className="divide-y hairline align-top">{jobs.map((j) => {

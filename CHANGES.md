@@ -70,3 +70,13 @@ Put your logo at `public/brand/logo-mark.png` if it is not there already (it was
 9. **Footer address** – hover animation removed.
 10. **All hovers** ease in and out (default transitions in `@layer base`).
 11. **Hero 3D** – procedural realistic tower with lit windows, podium, neighbours and trees; builds up on load, glows on hover, drag to rotate. To use your own model drop `public/models/hero-building.glb`.
+
+## Word documents: export and import admin entries
+
+**New package:** `jszip` (run `npm install`; the Docker rebuild does this). No database change.
+
+- Every entry (projects, categories, divisions, clients, vacancies, subsidiaries, subsidiary groups, people, our story, key figures, certifications, locations, news) can be downloaded as its own Word document with all its fields and pictures. Users are not included.
+- Edit page: "Word document" box at the bottom with "Download as Word" and "Import edited Word document". List pages: "Word documents: download and import" (all entries as a .zip, a blank document for a new entry, import several documents at once). Divisions & categories: a "Word" link on each row.
+- In Word: change the text in the boxes; delete a picture and insert a new one in the same box to replace it; insert, delete or move gallery pictures (their order in the document becomes the order on the site).
+- Importing runs the normal save, so data-entry imports become approval requests. An import is refused if the entry changed in the admin after the download, unless "Import even if the entry changed since the download" is ticked.
+- Server-action body limit raised to 60 MB so documents with many pictures can be imported.

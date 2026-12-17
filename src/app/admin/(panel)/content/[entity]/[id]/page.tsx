@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordEntry } from "@/components/admin/WordTools";
 import { IntentButton } from "@/components/admin/Bulk";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -85,6 +86,7 @@ export default async function EditContent({ params, searchParams }: { params: Pr
           {ent.statuses.includes("ARCHIVED") && row && row.status !== "ARCHIVED" && <IntentButton intent="archive" className="btn btn-ghost">Archive</IntentButton>}
         </div>
       </form>
+      {row && <WordEntry type={ent.key} id={row.id} returnTo={`/admin/content/${ent.key}/${row.id}`} />}
       {row && (
         <form action={deleteEntity} className="mt-10 border-t hairline pt-6">
           <input type="hidden" name="entity" value={ent.key} /><input type="hidden" name="id" value={row.id} />

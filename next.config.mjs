@@ -17,7 +17,7 @@ const nextConfig = {
   // AVIF is ~20-30% smaller than WebP; each size is encoded once on first request, then served from the cache for a year
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 31536000 },
   experimental: {
-    serverActions: { bodySizeLimit: "20mb" }, // image uploads go through server actions
+    serverActions: { bodySizeLimit: "60mb" }, // image uploads and Word imports (with their pictures) go through server actions
     optimizePackageImports: ["framer-motion", "@react-three/drei"], // ship only the parts that are used
   },
   serverExternalPackages: ["sharp", "@prisma/client", "bcryptjs"],

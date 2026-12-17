@@ -9,6 +9,7 @@ import { slugify } from "@/lib/slug";
 import { saveImage } from "@/lib/media";
 import { str } from "@/components/admin/ui";
 import { ENTITIES } from "@/lib/admin-entities";
+import { applyGalleryOrder } from "@/lib/gallery-order";
 
 const delegate = (model: string) => (db as any)[model];
 
@@ -68,7 +69,9 @@ export async function saveEntity(fd: FormData) {
       if (remove.length) await g.deleteMany({ where: { id: { in: remove }, [fk]: row.id } });
       for (const [k, v] of fd.entries()) if (k.startsWith("imgSort_") && !remove.includes(k.slice(8))) await g.updateMany({ where: { id: k.slice(8), [fk]: row.id }, data: { sort: Math.trunc(Number(v)) || 0 } });
       let sort = (await g.count({ where: { [fk]: row.id } })) + 100;
-      for (const f of fd.getAll("gallery")) if (f instanceof File && f.size > 0) await g.create({ data: { [fk]: row.id, path: await saveImage(f, `${ent.imageDir}/${row.id}`), sort: sort++ } });
+      const added: string[] = [];
+      for (const f of fd.getAll("gallery")) if (f instanceof File && f.size > 0) added.push((await g.create({ data: { [fk]: row.id, path: await saveImage(f, `${ent.imageDir}/${row.id}`), sort: sort++ } })).id);
+      await applyGalleryOrder(ent.gallery.model, ent.gallery.fk, row.id, str(fd, "galleryOrder"), added);
     }
   } catch (e) {
     redirect(`/admin/content/${ent.key}/${row.id}?error=${encodeURIComponent((e as Error).message)}`);

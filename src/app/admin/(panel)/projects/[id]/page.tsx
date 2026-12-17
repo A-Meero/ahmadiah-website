@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordEntry } from "@/components/admin/WordTools";
 import { IntentButton } from "@/components/admin/Bulk";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -93,6 +94,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
         </div>
       </form>
       {p && <form action={duplicateProject} className="mt-2"><input type="hidden" name="id" value={p.id} /><button className="text-sm text-brand">Duplicate this project</button></form>}
+      {p && <WordEntry type="projects" id={p.id} returnTo={`/admin/projects/${p.id}`} />}
     </div>
   );
 }

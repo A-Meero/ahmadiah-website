@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WordList } from "@/components/admin/WordTools";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -18,6 +19,7 @@ export default async function ContentList({ params, searchParams }: { params: Pr
         <Link href={`/admin/content/${ent.key}/new`} className="btn">New {ent.singular}</Link>
       </div>
       <p className="mt-2 text-sm text-muted">{ent.blurb}</p>
+      <WordList type={ent.key} returnTo={`/admin/content/${ent.key}`} />
       <div className="mt-4"><Notice sp={sp} /></div>
       <table className="mt-4 w-full text-sm">
         <thead className="border-b hairline text-xs uppercase tracking-wider text-muted"><tr><th className="py-2 text-start">Name</th><th className="text-start">Details</th><th className="text-start">Status</th></tr></thead>
